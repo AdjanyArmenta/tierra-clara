@@ -225,168 +225,94 @@ contrast, not the corpus size.
 
 ---
 
-
-## ADR-005: MongoDB collection design and Vector Search strategy
+## ADR-005a: Introducing `article_variant` for BIS/TER articles
 
 **Status:** Accepted
-**Date:** 2026-05-31
+**Date:** 2026-06-07
+**Supersedes:** Partial revision of ADR-005 (regulation_corpus schema)
 
 ### Context
 
-MongoDB Atlas is the central knowledge repository for Tierra Clara
-(established in ADR-003). The system must store and retrieve three
-distinct kinds of knowledge: a curated registry of analogous past
-projects, a corpus of regulatory texts, and the accumulated analyses
-produced by the agent itself. Each kind has different access patterns,
-different lifecycle, and different relationships to the agent's
-reasoning loop.
+While implementing `seed_regulation.py`, validation against the real
+corpus revealed that Mexican federal laws frequently include articles
+labeled `BIS`, `BIS 1`, `BIS 2`, and `TER`. These are inserted by
+subsequent legislative reforms between two existing articles (e.g.,
+`Artículo 20 Bis` sits between `Artículo 20` and `Artículo 21`).
 
-Naive choices (a single polymorphic collection, generic embeddings,
-default indexes) would degrade retrieval quality and compromise the
-MongoDB track narrative. The collection design and Vector Search
-configuration are load-bearing decisions for both product quality and
-hackathon evaluation.
+These are not subdivisions of the base article — they are independent,
+complete articles. Treating them as fractions would be semantically
+incorrect and would have prevented disambiguation in the upsert
+composite key, since `Artículo 20` and `Artículo 20 Bis` share the
+same `article_number`.
+
+LGEEPA alone contains 64 BIS-family articles and 2 TER articles. Ley
+Agraria contains one. Other corpora likely contain more.
 
 ### Decision
 
-#### Collections (three, one per knowledge concept)
+Introduce a new field `article_variant` in the `regulation_corpus`
+schema and in the composite idempotency key.
 
-1. **`analogous_projects`** — curated registry of past renewable-energy
-   projects in the Yucatán Peninsula, seeded from the GeoComunes 2019
-   dataset (37 projects). Each document captures identity, geographic
-   location (GeoJSON Point), project characteristics, regulatory status
-   (controlled vocabulary: `approved` | `denied` | `in_process`),
-   narrative description, curated key factors, and a vector embedding.
+**Field semantics:**
 
-2. **`regulation_corpus`** — chunked regulatory texts from five federal
-   sources (ADR-004). Each document represents one chunk, identified by
-   `law_code` (controlled vocabulary), article and section numbers, and
-   chunk index when articles exceed token limits. Topics are
-   auto-classified at ingestion using Gemini against a curated
-   taxonomy. Each chunk preserves the original Spanish text verbatim
-   for verbatim citation to the user.
+- `article_variant: ""` — base article (no BIS/TER suffix)
+- `article_variant: "bis"` — `Artículo N Bis`
+- `article_variant: "bis_1"` — `Artículo N Bis 1`
+- `article_variant: "bis_2"` — `Artículo N Bis 2`
+- `article_variant: "ter"` — `Artículo N Ter`
+- Reserved for future: `"quater"`, `"quinquies"`, etc., if encountered.
 
-3. **`analyses`** — the agent's own outputs, persisted at the end of
-   every analysis. Each document captures the structured input, the
-   synthesized summary and key findings, full traceability of which
-   analogous projects and regulation chunks were retrieved, tools
-   invoked, model and agent versions, processing time, and a vector
-   embedding. Designed for future Vector Search activation once
-   sufficient cases accumulate (roadmap, not MVP).
+**Updated composite idempotency key:**
 
-#### Embedding model
+```
+(law_code, article_number, article_variant, article_section, chunk_index)
+```
 
-Google's `text-embedding-004` (768 dimensions). Multilingual by default,
-coherent with the all-Google stack, low-friction integration with the
-existing API key. OpenAI embeddings explicitly avoided per hackathon
-rules on competing services. Open-source local models avoided for
-quality and operational reasons in a four-week timeline.
-
-#### What gets embedded per collection
-
-- **`analogous_projects`:** concatenated context string combining name,
-  type, municipality, state, status (translated to Spanish),
-  description, and key factors. This ensures structured fields enter
-  the semantic space alongside narrative content.
-- **`regulation_corpus`:** the verbatim article text. Law name
-  intentionally excluded from the embedding to prevent artificial
-  clustering of articles by source.
-- **`analyses`:** concatenation of summary plus all findings strings,
-  to capture both high-level synthesis and specific hallmarks.
-
-#### Vector Search index configuration
-
-Three independent Atlas Vector Search indexes, one per collection:
-
-- **Index type:** `vectorSearch` (modern aggregation pipeline stage),
-  not the deprecated `knnBeta`.
-- **Similarity:** `cosine` (standard for normalized text embeddings).
-- **Dimensions:** 768.
-- **Filter fields per collection:**
-  - `analogous_projects`: `regulatory_status`, `project_type`, `state`
-  - `regulation_corpus`: `law_code`, `jurisdiction`, `topics`
-  - `analyses`: `created_at`, `agent_version`
-
-Filter fields are declared in the index definition so they can be used
-inside `$vectorSearch` queries without post-filtering performance
-penalties.
-
-#### Default query parameters
-
-Following MongoDB's recommendation of `numCandidates ≈ 10–20× limit`:
-
-- `analogous_projects`: `limit=5`, `numCandidates=50`
-- `regulation_corpus`: `limit=8`, `numCandidates=80`
-- `analyses` (when activated): `limit=3`, `numCandidates=30`
-
-The agent's prompts may override these defaults per query when context
-warrants.
-
-#### Embedding generation timing
-
-- **Corpus and projects:** embeddings generated once at ingestion time
-  via a one-shot script. Never regenerated at query time.
-- **Analyses:** embedding generated synchronously at persistence time,
-  as part of the comparator's write path.
-
-#### Write path responsibilities
-
-The `comparator_agent` is the sole writer to `analyses`. Sub-agents do
-not write — they only produce their per-site analyses, which the
-comparator synthesizes into the final document. This centralization
-ensures that every persisted analysis is comparative and complete, not
-fragmentary.
-
-Gemini produces the semantic content (`summary`, `key_findings`) as
-structured output validated against a Pydantic schema. Python code
-injects structural and operational fields (`case_id`, `input`,
-traceability arrays, embedding, timestamps, model and agent versions,
-processing time). Gemini is the semantic brain; the code is the
-structural skeleton.
+`article_section` retains its original semantics from ADR-005:
+reserved for future fraction-level granularity (e.g., `"1.a"` for
+article fractions). It remains `""` for all current documents.
 
 ### Alternatives considered
 
-1. **Single polymorphic collection with a `type` discriminator.**
-   Forces null-heavy documents, complicates Vector Search filtering by
-   type, weakens the semantic homogeneity required for high-quality
-   embeddings.
-2. **Open-source embedding models (`sentence-transformers`).** Quality
-   inferior on Spanish technical and legal text; introduces heavyweight
-   dependencies and infrastructure overhead inappropriate for a
-   four-week timeline.
-3. **OpenAI embeddings (`text-embedding-3-small`).** Explicitly avoided
-   per hackathon rule against competing services with the partner
-   platform.
-4. **Default `knnBeta` index type.** Deprecated; modern `$vectorSearch`
-   stage is the correct primitive.
-5. **Embedding generation at query time.** Catastrophic latency cost;
-   embeddings must be precomputed and stored alongside documents.
+1. **Reuse `article_section` for both BIS and fractions.** Rejected:
+   conflates two distinct concepts (independent articles vs.
+   subdivisions of an article), introduces semantic ambiguity from day
+   one, and forecloses future fraction-level granularity without a
+   data migration.
+
+2. **Encode the variant in `article_label` only (the verbatim string)
+   and use just `article_number` in the key.** Rejected: causes
+   composite key collisions between base and BIS articles sharing the
+   same number.
+
+3. **Use article_number with a string type to allow `"20bis"`.**
+   Rejected: loses numeric ordering and filtering capabilities; makes
+   article_number harder to use as a filter.
 
 ### Consequences
 
-- ✅ MongoDB Atlas is structurally central to the product: two of the
-  four analysis tools (`analogous_projects` and `regulation`) execute
-  Vector Search queries against this database. The MongoDB track
-  justification is architectural, not decorative.
-- ✅ Citations are precise and traceable: the agent can quote
-  `"Artículo 6, fracción 1.a, Convenio 169 OIT"` because the schema
-  preserves that granularity.
-- ✅ The system is designed to accumulate knowledge: every analysis is
-  persisted with traceability, embeddings, and version metadata,
-  enabling cross-case pattern detection as the corpus grows.
-- ✅ Bilingual data handling is consistent: schema fields and
-  controlled vocabularies in English; domain content (names,
-  descriptions, legal text) preserved in Spanish; embeddings
-  multilingual.
-- ⚠️ Three indexes to configure in Atlas at setup time. One-time cost,
-  no ongoing maintenance burden.
-- ⚠️ Two collections have empty Vector Search at the start of demos
-  unless seeded. `analogous_projects` is seeded from GeoComunes 2019;
-  `regulation_corpus` is seeded from the five-document ingestion
-  pipeline; `analyses` may be pre-populated with demo cases.
-- ⚠️ Embedding model coupling: switching LLM providers in the future
-  would require regenerating all embeddings. Acceptable trade-off for
-  hackathon timeline and all-Google narrative coherence.
+- ✅ Conceptual cleanliness: each field has a single meaning.
+  `article_number` is a number, `article_variant` is the reform-added
+  suffix, `article_section` is the (future) intra-article granularity.
+- ✅ Citation precision preserved: the agent can cite "Artículo 20 Bis
+  de la Ley Agraria" with full fidelity using `article_label` (verbatim
+  string) for display, and the structured fields for filtering.
+- ✅ Forward-compatible: TER, QUÁTER, and any future suffixes fit the
+  same field without schema changes.
+- ⚠️ `regulation_corpus` Vector Search index in Atlas does not declare
+  `article_variant` as a filter field. This is intentional —
+  `article_variant` is used in the idempotency key (a traditional
+  query), not in vector search filtering. No change to the existing
+  index is required.
+- ⚠️ Existing documentation in CLAUDE.md showing the older composite
+  key (without `article_variant`) is superseded by this ADR.
+
+### Implementation note
+
+A unique compound traditional index is created idempotently by the
+seed script at startup over the full composite key. This both
+accelerates upserts and prevents silent duplication if the seed script
+has a bug.
 
 ## Open decisions (not yet committed)
 
