@@ -12,6 +12,12 @@ dev = [
     "pytest>=6.2",
     "pytest-asyncio>=0.24",
 ]
+scripts = [
+    "pypdf>=4.0",
+    "pymongo[srv]>=4.0",
+    "google-genai>=1.0",
+    "python-dotenv>=1.0",
+]
 
 [build-system]
 requires = ["hatchling"]
