@@ -1,0 +1,274 @@
+{
+    "gc_001": {
+        "description": "Parque solar fotovoltaico de la empresa Jinkosolar Investment en operación en el municipio de Progreso, Yucatán. Capacidad de 22 MW sobre 66 hectáreas, todas ellas ubicadas en tierras ejidales, con 49 hectáreas sujetas a cambio de uso de suelo. Participó en la primera Subasta Eléctrica de Largo Plazo (2016). Cuenta con permiso MIA autorizado por SEMARNAT y permiso de generación de la Comisión Reguladora de Energía. Proyecto representativo del modelo de subastas eléctricas implementado tras la reforma energética de 2013.",
+        "key_factors": [
+            "En operación bajo subasta eléctrica",
+            "66 hectáreas ejidales involucradas",
+            "Permisos MIA y CRE autorizados"
+        ]
+    },
+    "gc_003": {
+        "description": "Parque solar fotovoltaico de ActisEnergy en operación en el municipio de Ticul, Yucatán, en zona aledaña al proyecto Ticul A. Capacidad de 104 MW sobre 238 hectáreas, todas ejidales, con 199 hectáreas de cambio de uso de suelo. Participó en la Subasta Eléctrica de Largo Plazo. Cuenta con permiso MIA autorizado y permiso CRE. Forma parte del complejo Ticul de la empresa, en una región maya con presencia activa de movimientos en defensa del territorio.",
+        "key_factors": [
+            "Complejo Ticul de ActisEnergy",
+            "238 ha ejidales (100% del polígono)",
+            "Región maya con conflictos territoriales documentados"
+        ]
+    },
+    "gc_004": {
+        "description": "Parque solar fotovoltaico de la empresa Alter Enersum en operación en Yucatán. Capacidad de 30 MW sobre 112 hectáreas, todas ejidales, sin cambio de uso de suelo registrado. Participó en la Subasta Eléctrica de Largo Plazo. Cuenta con permiso MIA autorizado por SEMARNAT y permiso de generación de la CRE. Proyecto bajo el esquema dominante de subastas largo plazo en territorio ejidal yucateco.",
+        "key_factors": [
+            "En operación bajo subasta eléctrica",
+            "112 ha ejidales (100% del polígono)",
+            "Sin cambio de uso de suelo registrado"
+        ]
+    },
+    "gc_005": {
+        "description": "Parque solar fotovoltaico de Basol de San Francisco en operación en el municipio de Sucilá, Yucatán. Capacidad de 22 MW sobre 47 hectáreas, todas ejidales, sin cambio de uso de suelo. Cuenta con permiso MIA autorizado por SEMARNAT y permiso CRE. No participó en subasta eléctrica, opera bajo esquema de autoabastecimiento o mercado eléctrico mayorista.",
+        "key_factors": [
+            "En operación sin participación en subasta",
+            "47 ha ejidales (100% del polígono)",
+            "Sin cambio de uso de suelo"
+        ]
+    },
+    "gc_006": {
+        "description": "Parque solar fotovoltaico de la empresa Kiin en operación en Yucatán. Capacidad de 20 MW sobre 117 hectáreas, todas ejidales, con 104 hectáreas de cambio de uso de suelo. Cuenta con permisos MIA y CRE autorizados. Según documentación de Articulación Yucatán, el proyecto comercializa energía mediante autoabastecimiento para la fábrica de materiales de construcción Mitza y la cadena de supermercados Tiendas 3B.",
+        "key_factors": [
+            "Autoabastecimiento para Mitza y Tiendas 3B",
+            "117 ha ejidales con 104 ha cambio de uso de suelo",
+            "Modelo de energía limpia para industria y comercio"
+        ]
+    },
+    "gc_007": {
+        "description": "Parque solar fotovoltaico de la empresa Telchac en operación en Yucatán. Capacidad de 10 MW sobre 21 hectáreas, de las cuales 10 son ejidales. Sin cambio de uso de suelo registrado. Cuenta con permiso MIA autorizado y permiso de generación de la CRE. Es uno de los proyectos solares de menor escala registrados en el dataset de GeoComunes.",
+        "key_factors": [
+            "Proyecto solar de pequeña escala (10 MW)",
+            "10 ha ejidales sobre polígono de 21 ha",
+            "En operación con permisos MIA y CRE"
+        ]
+    },
+    "gc_008": {
+        "description": "Parque solar fotovoltaico de Solarvento Energía en operación en Yucatán. Capacidad de 6 MW sobre 33 hectáreas, con 19 hectáreas de cambio de uso de suelo. No involucra tierra ejidal. Cuenta con permisos MIA autorizado y CRE. Es el proyecto solar de menor capacidad registrado en el corpus, ubicado en tierras privadas.",
+        "key_factors": [
+            "Proyecto solar más pequeño del corpus (6 MW)",
+            "Sin tierra ejidal involucrada",
+            "En operación con permisos completos"
+        ]
+    },
+    "gc_009": {
+        "description": "Parque solar fotovoltaico de Eje Verde Fotovoltaica Sustentable en operación en el municipio de Felipe Carrillo Puerto, Quintana Roo. Capacidad de 30 MW sobre 119 hectáreas, todas ejidales, con 45 hectáreas de cambio de uso de suelo. Cuenta con permisos MIA autorizado y CRE. Es uno de los pocos proyectos del corpus ubicados en Quintana Roo y en territorio maya tradicional.",
+        "key_factors": [
+            "Único proyecto solar en operación en Q. Roo del corpus",
+            "Felipe Carrillo Puerto: zona maya tradicional",
+            "119 ha ejidales con 45 ha cambio de uso de suelo"
+        ]
+    },
+    "gc_010": {
+        "description": "Parque solar fotovoltaico de Tequila Solar autorizado en Campeche pero no en operación. Capacidad propuesta de 300 MW sobre 1134 hectáreas, sin tierra ejidal involucrada y sin cambio de uso de suelo registrado. Cuenta con permiso MIA autorizado por SEMARNAT pero NO tiene permiso de generación de la CRE. Es uno de los proyectos solares más grandes del corpus por capacidad. Su falta de permiso CRE lo mantiene fuera de operación pese a tener autorización ambiental.",
+        "key_factors": [
+            "Megaproyecto solar de 300 MW autorizado sin CRE",
+            "Sin tierra ejidal involucrada (1134 ha privadas)",
+            "MIA autorizado pero CRE pendiente bloquea operación"
+        ]
+    },
+    "gc_011": {
+        "description": "Parque solar fotovoltaico de Pimienta Solar autorizado en Campeche pero no en operación. Capacidad propuesta de 300 MW sobre 1229 hectáreas, con 449 hectáreas de cambio de uso de suelo. No involucra tierra ejidal. Tiene permiso MIA autorizado por SEMARNAT pero NO cuenta con permiso de la CRE. Comparte características con La Esperanza (mismo desarrollador relacionado, misma capacidad, mismo estado regulatorio): MIA autorizado, CRE pendiente, no operativo.",
+        "key_factors": [
+            "Megaproyecto solar de 300 MW autorizado sin CRE",
+            "449 ha de cambio de uso de suelo",
+            "Patrón compartido con La Esperanza: MIA sin CRE"
+        ]
+    },
+    "gc_012": {
+        "description": "Parque solar fotovoltaico de la empresa Suman en proceso de autorización en el municipio de Umán, Yucatán. Capacidad propuesta de 154 MW sobre 300 hectáreas, todas ejidales, sin cambio de uso de suelo registrado. Su MIA está en trámite ante SEMARNAT y no cuenta con permiso CRE. Según documentación de Articulación Yucatán, este proyecto se destina a abastecer la nueva planta cervecera del Grupo Modelo, modelo característico de autoabastecimiento para grandes industrias.",
+        "key_factors": [
+            "Autoabastecimiento proyectado para planta de Grupo Modelo",
+            "300 ha ejidales (100% del polígono) en Umán",
+            "MIA en trámite, sin CRE — no operativo"
+        ]
+    },
+    "gc_013": {
+        "description": "Parque solar fotovoltaico de Uayma Solar en proceso de autorización en el municipio de Uayma, Yucatán. Capacidad propuesta de 376 MW sobre 992 hectáreas, con 836 hectáreas de cambio de uso de suelo y 18 hectáreas ejidales. Es uno de los proyectos solares de mayor capacidad propuesta del corpus. Su MIA está en trámite y no cuenta con permiso CRE. El alto porcentaje de cambio de uso de suelo (84% del polígono) representa un factor crítico de impacto ambiental.",
+        "key_factors": [
+            "Megaproyecto solar de 376 MW en trámite",
+            "836 ha de cambio de uso de suelo (84% del polígono)",
+            "MIA en trámite, sin CRE"
+        ]
+    },
+    "gc_014": {
+        "description": "Parque solar fotovoltaico de Enera Energy en proceso de autorización en Quintana Roo. Capacidad propuesta de 120 MW sobre 339 hectáreas, con 263 hectáreas de cambio de uso de suelo. No involucra tierra ejidal. Su MIA está en trámite ante SEMARNAT y no cuenta con permiso de la CRE. Uno de los proyectos solares grandes en proceso ubicados en Quintana Roo.",
+        "key_factors": [
+            "Megaproyecto solar de 120 MW en trámite en Q. Roo",
+            "263 ha de cambio de uso de suelo (78% del polígono)",
+            "Sin tierra ejidal involucrada"
+        ]
+    },
+    "gc_016": {
+        "description": "Parque solar fotovoltaico de Basol San Pedro en Yucatán, con expediente irregular. Capacidad propuesta de 16 MW, sin datos de área ni cambio de uso de suelo en los registros públicos. No participó en subasta eléctrica. NO cuenta con MIA presentada ante SEMARNAT pero sí tiene permiso CRE otorgado. Es uno de los casos atípicos documentados por GeoComunes donde la CRE otorgó permiso sin que el desarrollador presentara MIA ambiental.",
+        "key_factors": [
+            "Permiso CRE otorgado sin MIA presentada (caso atípico)",
+            "Sin datos públicos sobre área o cambio de uso de suelo",
+            "Identificado en informe GeoComunes 2019 como irregular"
+        ]
+    },
+    "gc_017": {
+        "description": "Parque solar fotovoltaico de NextEnergy negado en Quintana Roo. Capacidad propuesta de 59 MW sobre 193 hectáreas, con 135 hectáreas de cambio de uso de suelo. No involucra tierra ejidal. Su Manifestación de Impacto Ambiental fue NEGADA por SEMARNAT pese a tener permiso CRE previamente otorgado. Es uno de los casos donde el filtro ambiental detuvo un proyecto que ya había obtenido autorización energética.",
+        "key_factors": [
+            "MIA negada por SEMARNAT pese a tener CRE previo",
+            "135 ha de cambio de uso de suelo bloqueado por ambiental",
+            "Caso de freno administrativo por vía ambiental"
+        ]
+    },
+    "gc_018": {
+        "description": "Parque solar fotovoltaico de Riviera Maya Fotovoltaica negado en el municipio de Lázaro Cárdenas, Quintana Roo. Capacidad propuesta de 30 MW sobre 85 hectáreas, con 64 hectáreas de cambio de uso de suelo. No involucra tierra ejidal. Su MIA fue NEGADA por SEMARNAT a pesar de contar con permiso CRE. Comparte el patrón con El Ramonal: proyectos solares en Q. Roo detenidos por MIA negada, no por falta de permiso de generación.",
+        "key_factors": [
+            "MIA negada por SEMARNAT en Q. Roo",
+            "Patrón compartido con El Ramonal: negado por ambiental",
+            "64 ha de cambio de uso de suelo bloqueadas"
+        ]
+    },
+    "gc_019": {
+        "description": "Pequeño parque eólico operado por la Comisión Federal de Electricidad (CFE) en Quintana Roo. Capacidad de apenas 1 MW sobre 1 hectárea. No involucra tierra ejidal. Cuenta con permiso MIA autorizado por SEMARNAT y permiso CRE. Es el único proyecto del corpus operado por una entidad pública (CFE) y el de menor capacidad. Representa un contraste con el modelo dominante de megaproyectos eólicos privados de la región.",
+        "key_factors": [
+            "Único proyecto público del corpus (CFE)",
+            "Proyecto eólico más pequeño del corpus (1 MW)",
+            "Sin tierra ejidal involucrada"
+        ]
+    },
+    "gc_021": {
+        "description": "Parque eólico de AvantEnergy en operación en el municipio de Tizimín, Yucatán. Capacidad de 86 MW sobre 1725 hectáreas, sin tierra ejidal involucrada y con apenas 0.6 hectáreas de cambio de uso de suelo. Participó en la Subasta Eléctrica de Largo Plazo. Cuenta con permisos MIA y CRE autorizados. Según documentación de Articulación Yucatán, el proceso de consulta indígena para este proyecto fue señalado como una simulación que no cumplió con los estándares del Convenio 169 de la OIT.",
+        "key_factors": [
+            "Consulta indígena denunciada como simulación",
+            "En operación bajo subasta eléctrica",
+            "Sin tierra ejidal en polígono de 1725 ha"
+        ]
+    },
+    "gc_022": {
+        "description": "Parque eólico de Aldener autorizado en Yucatán pero no en operación. Capacidad propuesta de 30 MW sobre 481 hectáreas, todas ejidales, con 9.7 hectáreas de cambio de uso de suelo. Participó en la Subasta Eléctrica de Largo Plazo. Cuenta con permisos MIA y CRE autorizados. Según denuncias de ejidatarios de Sinanché, Motul, Cansahcab y Suma de Hidalgo, la empresa Aldener está vinculada a prácticas de despojo agrario mediante contratos firmados con muchos años de anticipación sin información adecuada a las comunidades.",
+        "key_factors": [
+            "Empresa Aldener: denunciada por despojo agrario",
+            "481 ha ejidales (100% del polígono)",
+            "Bajo subasta eléctrica con permisos MIA y CRE"
+        ]
+    },
+    "gc_023": {
+        "description": "Parque eólico de Aldener autorizado en Yucatán, gemelo del proyecto Chacabal I. Capacidad propuesta de 30 MW sobre 528 hectáreas, todas ejidales, con 8.9 hectáreas de cambio de uso de suelo. Participó en la Subasta Eléctrica de Largo Plazo. Permisos MIA y CRE autorizados. Comparte con Chacabal I las denuncias contra la empresa Aldener por prácticas de coyotaje y despojo agrario documentadas en la región Sinanché-Motul-Cansahcab-Suma de Hidalgo.",
+        "key_factors": [
+            "Empresa Aldener: denunciada por despojo agrario",
+            "528 ha ejidales (100% del polígono)",
+            "Gemelo de Chacabal I bajo mismo desarrollador"
+        ]
+    },
+    "gc_024": {
+        "description": "Parque eólico de Eólica del Mayab autorizado en Chicxulub Pueblo, Yucatán. Capacidad propuesta de 71 MW sobre 1156 hectáreas, con 79 hectáreas de cambio de uso de suelo y 639 hectáreas ejidales (55% del polígono). Cuenta con permisos MIA autorizado y CRE. Ubicación cercana al cráter de Chicxulub, zona de relevancia geológica y biocultural, en región del anillo de cenotes.",
+        "key_factors": [
+            "Cercanía al cráter de Chicxulub (relevancia geológica)",
+            "639 ha ejidales (55% del polígono de 1156 ha)",
+            "Región del anillo de cenotes"
+        ]
+    },
+    "gc_025": {
+        "description": "Parque eólico de Aldener autorizado en Yucatán. Capacidad propuesta de 68 MW sobre 1603 hectáreas, sin tierra ejidal involucrada y con apenas 10.3 hectáreas de cambio de uso de suelo. Cuenta con permisos MIA y CRE autorizados. Tercer proyecto de Aldener en el corpus (con Chacabal I y II), también vinculado a las denuncias por prácticas de despojo agrario en la región.",
+        "key_factors": [
+            "Tercer proyecto de Aldener en el corpus",
+            "Sin tierra ejidal en 1603 ha",
+            "Empresa con denuncias por despojo agrario"
+        ]
+    },
+    "gc_026": {
+        "description": "Parque eólico de Vive Energía autorizado en el municipio de Progreso, Yucatán. Capacidad de 90 MW sobre apenas 48 hectáreas (alta densidad), con 55 hectáreas de cambio de uso de suelo (superior al área del polígono por afectaciones adyacentes) y 48 hectáreas ejidales. Participó en la Subasta Eléctrica de Largo Plazo. Cuenta con permisos MIA y CRE autorizados. Comparte desarrollador con Dzilam Bravo (Vive Energía), bajo modelo de autoabastecimiento para corporativos.",
+        "key_factors": [
+            "Mismo desarrollador que Dzilam Bravo (Vive Energía)",
+            "Alta densidad: 90 MW en 48 ha ejidales",
+            "Bajo subasta eléctrica con autoabastecimiento corporativo"
+        ]
+    },
+    "gc_027": {
+        "description": "Parque eólico de FyEL de Yucatán autorizado en el municipio de Sinanché. Capacidad propuesta de 151 MW sobre 3222 hectáreas, con 31.5 hectáreas de cambio de uso de suelo y 2266 hectáreas ejidales (70% del polígono). Cuenta con permisos MIA y CRE autorizados. Según denuncias de ejidatarios de Sinanché, Motul, Cansahcab y Suma de Hidalgo, los contratos de arrendamiento se firmaron con prácticas irregulares en la región. Es uno de los megaproyectos eólicos más grandes autorizados.",
+        "key_factors": [
+            "Megaproyecto: 151 MW en 3222 ha",
+            "2266 ha ejidales (70% del polígono) con denuncias",
+            "Sinanché: comunidad con denuncias documentadas"
+        ]
+    },
+    "gc_028": {
+        "description": "Parque eólico de FyEL de México en proceso de autorización en el municipio de Temax, Yucatán. Capacidad propuesta de 152 MW sobre 3989 hectáreas, todas ejidales (100% del polígono). Sin datos sobre cambio de uso de suelo. NO cuenta con MIA presentada pero SÍ tiene permiso CRE otorgado. Caso de proyecto donde la CRE otorgó permiso de generación sin que el desarrollador completara el trámite ambiental.",
+        "key_factors": [
+            "CRE otorgada sin MIA presentada (caso atípico)",
+            "3989 ha ejidales (100% del polígono)",
+            "Megaproyecto eólico de 152 MW"
+        ]
+    },
+    "gc_029": {
+        "description": "Parque eólico de Iberia Group en proceso de autorización en el municipio de Tunkás, Yucatán. Capacidad propuesta de 70 MW. Sin datos públicos sobre área total ni cambio de uso de suelo, pero 515 hectáreas ejidales identificadas. NO cuenta con MIA presentada ante SEMARNAT pero SÍ tiene permiso CRE otorgado. Otro caso de irregularidad: permiso de generación sin trámite ambiental completado.",
+        "key_factors": [
+            "CRE otorgada sin MIA presentada (caso atípico)",
+            "515 ha ejidales identificadas",
+            "Datos públicos incompletos del proyecto"
+        ]
+    },
+    "gc_030": {
+        "description": "Parque eólico de ElawanWind México en proceso de autorización en Yucatán, sin nombre oficial registrado en el dataset de GeoComunes. Capacidad propuesta de 88 MW. Sin datos públicos sobre área ni tierras ejidales. NO cuenta con MIA presentada pero SÍ tiene permiso CRE otorgado. Identificado por GeoComunes en 2019 como caso de permiso de generación otorgado sin información pública completa.",
+        "key_factors": [
+            "Sin nombre oficial en registros públicos",
+            "CRE otorgada sin MIA presentada",
+            "Datos del proyecto opacos según GeoComunes"
+        ]
+    },
+    "gc_031": {
+        "description": "Parque eólico de Gesan México en proceso de autorización en Yucatán, sin nombre oficial registrado. Capacidad propuesta de 131 MW. Sin datos públicos sobre área ni tierras ejidales. NO cuenta con MIA presentada pero SÍ tiene permiso CRE otorgado. Comparte con el proyecto de ElawanWind las características de opacidad informativa: CRE otorgada sin trámite ambiental completado y sin nombre público.",
+        "key_factors": [
+            "Sin nombre oficial en registros públicos",
+            "CRE otorgada sin MIA presentada",
+            "Megaproyecto eólico de 131 MW sin transparencia"
+        ]
+    },
+    "gc_032": {
+        "description": "Parque eólico de Elecnor en proceso de autorización en el municipio de Izamal, Yucatán. Capacidad propuesta de 159 MW sobre 4940 hectáreas, con 4521 hectáreas ejidales (91% del polígono). NO cuenta con MIA presentada ni con permiso CRE. Es uno de los pocos casos del corpus que carece de ambos permisos, lo que mantiene el proyecto sin avance regulatorio. La sobreposición masiva con tierra ejidal (91%) lo hace particularmente sensible.",
+        "key_factors": [
+            "Sin MIA ni CRE: proyecto sin avance regulatorio",
+            "4521 ha ejidales (91% del polígono)",
+            "Megaproyecto eólico de 159 MW en Izamal"
+        ]
+    },
+    "gc_033": {
+        "description": "Parque eólico de Desarrollo Pich propuesto en el municipio de Pich, Campeche. Capacidad propuesta de 400 MW, el de mayor capacidad eólica del corpus. Sin datos sobre área, cambio de uso de suelo ni tierras ejidales. NO cuenta con MIA presentada pero SÍ tiene permiso CRE otorgado. Caso atípico: el proyecto eólico más grande propuesto en Campeche, pero con datos públicos incompletos y permiso CRE otorgado sin MIA.",
+        "key_factors": [
+            "Megaproyecto: 400 MW (el más grande del corpus)",
+            "Único proyecto eólico de gran escala en Campeche",
+            "CRE otorgada sin MIA presentada"
+        ]
+    },
+    "gc_034": {
+        "description": "Parque eólico de MexicoPowerGroup propuesto en Cozumel, Quintana Roo, sin avance regulatorio. Capacidad registrada como 0 MW (datos faltantes) en GeoComunes. No involucra tierra ejidal según registros disponibles. NO cuenta con MIA presentada ni con permiso CRE. Comparte desarrollador con el proyecto Cozumel (negado): ambos en territorio insular de Cozumel con dificultades regulatorias.",
+        "key_factors": [
+            "Sin MIA ni CRE: proyecto sin avance regulatorio",
+            "Mismo desarrollador que Cozumel (negado)",
+            "Datos de capacidad faltantes en registros públicos"
+        ]
+    },
+    "gc_035": {
+        "description": "Parque eólico de Vive Energía negado en el municipio de Champotón, Campeche. Capacidad propuesta de 136 MW sobre 2018 hectáreas. Sin datos sobre cambio de uso de suelo ni tierras ejidales en los registros públicos. La MIA fue NEGADA por SEMARNAT pese a que el proyecto contaba con permiso CRE otorgado. Es el único proyecto eólico negado en Campeche del corpus, y comparte desarrollador con Dzilam Bravo y Progreso (Vive Energía), pero con resultado regulatorio opuesto.",
+        "key_factors": [
+            "Único proyecto eólico negado en Campeche del corpus",
+            "MIA negada pese a CRE otorgada previamente",
+            "Mismo desarrollador (Vive Energía) que Dzilam Bravo y Progreso"
+        ]
+    },
+    "gc_037": {
+        "description": "Parque eólico de Grupo Marhnos negado en Yucatán. Capacidad propuesta de 60 MW sobre 851 hectáreas, sin tierra ejidal involucrada. Sin datos sobre cambio de uso de suelo. La MIA fue NEGADA por SEMARNAT y NO cuenta con permiso CRE. Caso de proyecto detenido por ambas vías regulatorias: ambiental y energética.",
+        "key_factors": [
+            "Negado en MIA y sin CRE: bloqueo doble",
+            "Sin tierra ejidal involucrada (851 ha privadas)",
+            "Detenido por vía administrativa"
+        ]
+    },
+    "gc_038": {
+        "description": "Parque eólico de MexicoPowerGroup negado en Cozumel, Quintana Roo. Capacidad propuesta de 250 MW sobre 4234 hectáreas, sin tierra ejidal involucrada. Sin datos sobre cambio de uso de suelo. La MIA fue NEGADA por SEMARNAT y NO cuenta con permiso CRE. Megaproyecto detenido en territorio insular del Caribe mexicano, zona de alta sensibilidad ecológica y turística.",
+        "key_factors": [
+            "Megaproyecto eólico negado en territorio insular",
+            "Cozumel: zona de alta sensibilidad ecológica",
+            "Bloqueado por MIA negada y sin CRE"
+        ]
+    }
+}

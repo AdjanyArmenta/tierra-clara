@@ -33,10 +33,12 @@ import logging
 import os
 import re
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
+import certifi
 import google.genai as genai
 import pymongo
 import pymongo.collection
@@ -64,11 +66,18 @@ AUDIT_DIR = ROOT / "data" / "audit"
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
-# batchEmbedContents API limit for text-embedding-004 (ai.google.dev/api/embeddings)
-EMBED_BATCH_SIZE = 100
+# batchEmbedContents API limit for text-embedding-004 (ai.google.dev/api/embeddings).
+# On Vertex AI text-embedding-004 uses the predict endpoint which supports up to 250.
+EMBED_BATCH_SIZE = 30
 
 # Token estimate: len(text) // 4 (approximation for Spanish)
 TOKEN_THRESHOLD = 400
+
+# Progress log line every N chunks (classify + embed + upsert per batch)
+LOG_INTERVAL = 50
+
+# Classify retries: exponential backoff 1s, 2s, 4s
+_MAX_CLASSIFY_RETRIES = 3
 
 LAW_FILES: dict[str, str] = {
     "convenio_169_oit": "convenio_169_oit.txt",
@@ -378,16 +387,35 @@ def chunk_article(
 
 
 def _call_gemini(client: genai.Client, user_message: str) -> str:
-    response = client.models.generate_content(
-        model="gemini-2.5-flash-lite",
-        contents=[{"role": "user", "parts": [{"text": user_message}]}],
-        config=genai.types.GenerateContentConfig(
-            system_instruction=_CLASSIFICATION_SYSTEM,
-            response_mime_type="application/json",
-            temperature=0.0,
-        ),
-    )
-    return response.text
+    """Call Gemini with exponential backoff retry on transient failures."""
+    for attempt in range(_MAX_CLASSIFY_RETRIES):
+        try:
+            response = client.models.generate_content(
+                model="gemini-2.5-flash-lite",
+                contents=[{"role": "user", "parts": [{"text": user_message}]}],
+                config=genai.types.GenerateContentConfig(
+                    system_instruction=_CLASSIFICATION_SYSTEM,
+                    response_mime_type="application/json",
+                    temperature=0.0,
+                    thinking_config=genai.types.ThinkingConfig(thinking_budget=0),
+                    # timeout in milliseconds (HttpOptions.timeout unit per google-genai SDK)
+                    http_options=genai.types.HttpOptions(timeout=30_000),
+                ),
+            )
+            return response.text
+        except Exception as exc:
+            if attempt == _MAX_CLASSIFY_RETRIES - 1:
+                raise
+            wait = 2**attempt  # 1s, 2s, 4s
+            log.warning(
+                "Gemini call failed (attempt %d/%d), retrying in %ds: %s",
+                attempt + 1,
+                _MAX_CLASSIFY_RETRIES,
+                wait,
+                exc,
+            )
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def classify_chunk(
@@ -429,6 +457,7 @@ def classify_chunk(
         )
         + "\n"
     )
+    audit_file.flush()
     return list(result.topics)
 
 
@@ -436,9 +465,8 @@ def classify_chunk(
 
 
 def embed_chunks(client: genai.Client, chunks: list[Chunk]) -> None:
-    """Embed all chunks in-place in batches of EMBED_BATCH_SIZE."""
-    total = len(chunks)
-    for start in range(0, total, EMBED_BATCH_SIZE):
+    """Embed chunks in-place in batches of up to EMBED_BATCH_SIZE."""
+    for start in range(0, len(chunks), EMBED_BATCH_SIZE):
         batch = chunks[start : start + EMBED_BATCH_SIZE]
         response = client.models.embed_content(
             model="text-embedding-004",
@@ -446,7 +474,7 @@ def embed_chunks(client: genai.Client, chunks: list[Chunk]) -> None:
         )
         for chunk, emb in zip(batch, response.embeddings):
             chunk.embedding = emb.values
-        log.info("Embedded %d/%d chunks", min(start + EMBED_BATCH_SIZE, total), total)
+        log.debug("embed API call: %d texts", len(batch))
 
 
 # ── Phase 5: Upsert ───────────────────────────────────────────────────────────
@@ -491,21 +519,30 @@ def upsert_chunk(
     )
 
 
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+
+def _fmt_elapsed(seconds: float) -> str:
+    m, s = divmod(int(seconds), 60)
+    return f"{m}m {s:02d}s" if m else f"{s}s"
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 
 def main() -> None:
-    google_api_key = os.environ.get("GOOGLE_API_KEY")
     mongodb_uri = os.environ.get("MONGODB_URI")
     mongodb_db = os.environ.get("MONGODB_DB", "tierra_clara")
 
-    if not google_api_key:
-        sys.exit("Error: GOOGLE_API_KEY not set")
     if not mongodb_uri:
         sys.exit("Error: MONGODB_URI not set")
 
-    genai_client = genai.Client(api_key=google_api_key)
-    mongo_client = pymongo.MongoClient(mongodb_uri)
+    # Client auto-configures from environment — no api_key needed:
+    #   Vertex AI: GOOGLE_GENAI_USE_VERTEXAI=TRUE + GOOGLE_CLOUD_PROJECT + GOOGLE_APPLICATION_CREDENTIALS
+    #   AI Studio fallback: GOOGLE_API_KEY
+    genai_client = genai.Client()
+    # tlsCAFile=certifi.where() required on macOS (Python.org 3.11 lacks system CA store)
+    mongo_client = pymongo.MongoClient(mongodb_uri, tlsCAFile=certifi.where())
     collection: pymongo.collection.Collection = mongo_client[mongodb_db]["regulation_corpus"]
 
     log.info("Ensuring unique index on regulation_corpus")
@@ -526,33 +563,44 @@ def main() -> None:
         log.info("%s: %d articles → %d chunks", law_code, len(articles), len(law_chunks))
         all_chunks.extend(law_chunks)
 
-    log.info("Total: %d chunks across %d laws", len(all_chunks), len(LAW_FILES))
+    total = len(all_chunks)
+    log.info("Total: %d chunks across %d laws", total, len(LAW_FILES))
 
-    # ── Phase 3: Classify ─────────────────────────────────────────────────────
+    # ── Phases 3–5: classify → embed → upsert, one mini-batch at a time ───────
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
     audit_path = AUDIT_DIR / "regulation_classification.jsonl"
-    log.info("Classifying — audit log: %s", audit_path)
+    log.info("Starting classify/embed/upsert — audit log: %s", audit_path)
+
+    t0 = time.monotonic()
+    processed = 0
 
     with audit_path.open("a", encoding="utf-8") as audit_file:
-        for i, chunk in enumerate(all_chunks):
-            chunk.topics = classify_chunk(genai_client, chunk, audit_file)
-            if (i + 1) % 100 == 0:
-                log.info("Classified %d/%d", i + 1, len(all_chunks))
+        for batch_start in range(0, total, LOG_INTERVAL):
+            batch = all_chunks[batch_start : batch_start + LOG_INTERVAL]
 
-    log.info("Classification complete")
+            for chunk in batch:
+                chunk.topics = classify_chunk(genai_client, chunk, audit_file)
 
-    # ── Phase 4: Embed ────────────────────────────────────────────────────────
-    log.info(
-        "Embedding %d chunks in batches of %d", len(all_chunks), EMBED_BATCH_SIZE
+            embed_chunks(genai_client, batch)
+
+            for chunk in batch:
+                upsert_chunk(collection, chunk)
+
+            processed += len(batch)
+            elapsed = time.monotonic() - t0
+            law = batch[-1].law_code
+            print(
+                f"[chunk {processed}/{total}] {law} — "
+                f"classified, embedded, upserted (elapsed {_fmt_elapsed(elapsed)})",
+                flush=True,
+            )
+
+    elapsed = time.monotonic() - t0
+    print(
+        f"Seed complete: {total} chunks upserted across {len(LAW_FILES)} laws "
+        f"(total time: {_fmt_elapsed(elapsed)})",
+        flush=True,
     )
-    embed_chunks(genai_client, all_chunks)
-
-    # ── Phase 5: Upsert ───────────────────────────────────────────────────────
-    log.info("Upserting to MongoDB '%s.regulation_corpus'", mongodb_db)
-    for chunk in all_chunks:
-        upsert_chunk(collection, chunk)
-
-    log.info("Done — upserted %d chunks", len(all_chunks))
     mongo_client.close()
 
 

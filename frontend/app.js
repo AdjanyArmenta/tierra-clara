@@ -1,0 +1,715 @@
+// =====================================================
+// TIERRA CLARA — Expediente digital
+// Mock data version: works without backend.
+// =====================================================
+
+// === DOM ===
+const sectionInput = document.getElementById('section-input');
+const sectionTranscription = document.getElementById('section-transcription');
+const sectionMissing = document.getElementById('section-missing');
+const sectionLoading = document.getElementById('section-loading');
+const sectionResults = document.getElementById('section-results');
+
+const audioInput = document.getElementById('audio-input');
+const audioPreview = document.getElementById('audio-preview');
+const audioPlayer = document.getElementById('audio-player');
+const btnClearAudio = document.getElementById('btn-clear-audio');
+const textInput = document.getElementById('text-input');
+const btnSubmitInput = document.getElementById('btn-submit-input');
+
+const transcriptionText = document.getElementById('transcription-text');
+const btnConfirmTranscription = document.getElementById('btn-confirm-transcription');
+const btnBackToInput = document.getElementById('btn-back-to-input');
+
+const missingFieldsContainer = document.getElementById('missing-fields-container');
+const btnSubmitMissing = document.getElementById('btn-submit-missing');
+
+const loadingMessage = document.getElementById('loading-message');
+const headerBack = document.getElementById('header-back');
+
+// === State ===
+let currentAudioFile = null;
+let currentText = "";
+
+function showSection(section) {
+  [sectionInput, sectionTranscription, sectionMissing, sectionLoading, sectionResults]
+    .forEach(s => s.classList.add('hidden'));
+  section.classList.remove('hidden');
+  if (section !== sectionResults) section.classList.add('fade-in');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const FIELD_LABELS = {
+  state: { question: "¿En qué estado se ubica el proyecto?", type: "dropdown", options: ["Yucatán", "Campeche", "Quintana Roo"] },
+  municipality: { question: "¿En qué municipio se ubica el proyecto?", type: "text" },
+  capacity_mw: { question: "¿Cuál es la capacidad del proyecto en megawatts?", type: "number" },
+  technology: { question: "¿Qué tecnología usa el proyecto?", type: "dropdown", options: ["solar", "eólico", "solar_eólico"] },
+  project_name: { question: "¿Cuál es el nombre del proyecto?", type: "text" },
+};
+
+// =====================================================
+// AUDIO
+// =====================================================
+
+audioInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  currentAudioFile = file;
+  audioPlayer.src = URL.createObjectURL(file);
+  audioPreview.classList.remove('hidden');
+  textInput.value = "";
+});
+
+btnClearAudio.addEventListener('click', () => {
+  currentAudioFile = null;
+  audioInput.value = "";
+  audioPlayer.src = "";
+  audioPreview.classList.add('hidden');
+});
+
+// =====================================================
+// SUBMIT INPUT
+// =====================================================
+
+btnSubmitInput.addEventListener('click', async () => {
+  if (currentAudioFile) {
+    showSection(sectionLoading);
+    loadingMessage.textContent = "Transcribiendo el audio...";
+    try {
+      const transcription = await mockTranscribe(currentAudioFile);
+      currentText = transcription;
+      transcriptionText.value = transcription;
+      showSection(sectionTranscription);
+    } catch {
+      alert("Error al transcribir. Intenta de nuevo.");
+      showSection(sectionInput);
+    }
+  } else if (textInput.value.trim()) {
+    currentText = textInput.value.trim();
+    proceedToAnalysis(currentText);
+  } else {
+    alert("Sube un audio o escribe una descripción.");
+  }
+});
+
+// =====================================================
+// TRANSCRIPTION
+// =====================================================
+
+btnConfirmTranscription.addEventListener('click', () => {
+  currentText = transcriptionText.value.trim();
+  if (!currentText) {
+    alert("La transcripción está vacía.");
+    return;
+  }
+  proceedToAnalysis(currentText);
+});
+
+btnBackToInput.addEventListener('click', () => showSection(sectionInput));
+
+// =====================================================
+// ANALYSIS
+// =====================================================
+
+async function proceedToAnalysis(text) {
+  showSection(sectionLoading);
+
+  const messages = [
+    "Extrayendo información del caso...",
+    "Buscando regulación aplicable...",
+    "Identificando 955 chunks de marco legal...",
+    "Buscando proyectos análogos...",
+    "Analizando casos históricos...",
+    "Generando análisis comparativo...",
+    "Preparando recomendaciones..."
+  ];
+
+  let msgIdx = 0;
+  loadingMessage.textContent = messages[0];
+  const interval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % messages.length;
+    loadingMessage.textContent = messages[msgIdx];
+  }, 3500);
+
+  try {
+    const response = await mockAnalyze(text);
+    clearInterval(interval);
+
+    if (response.status === "incomplete") {
+      renderMissingFields(response.missing_fields);
+      showSection(sectionMissing);
+    } else {
+      renderExpediente(response.report);
+      showSection(sectionResults);
+      headerBack.classList.remove('hidden');
+      // Animate everything
+      animateExpediente();
+    }
+  } catch {
+    clearInterval(interval);
+    alert("Error en el análisis. Intenta de nuevo.");
+    showSection(sectionInput);
+  }
+}
+
+// =====================================================
+// MISSING FIELDS
+// =====================================================
+
+function renderMissingFields(fields) {
+  missingFieldsContainer.innerHTML = '';
+
+  fields.forEach(field => {
+    const meta = FIELD_LABELS[field] || { question: `Información sobre: ${field}`, type: "text" };
+
+    let inputHtml = '';
+    if (meta.type === "dropdown") {
+      inputHtml = `
+        <select data-field="${field}" class="input-field rounded-xl p-4 w-full">
+          <option value="">— Selecciona —</option>
+          ${meta.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+        </select>
+      `;
+    } else if (meta.type === "number") {
+      inputHtml = `<input type="number" data-field="${field}" class="input-field rounded-xl p-4 w-full" placeholder="Por ejemplo: 180">`;
+    } else {
+      inputHtml = `<input type="text" data-field="${field}" class="input-field rounded-xl p-4 w-full" placeholder="Tu respuesta">`;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
+      <label class="block mb-3">
+        <div class="text-base font-semibold mb-1" style="color: var(--color-tinta);">${meta.question}</div>
+      </label>
+      ${inputHtml}
+    `;
+    missingFieldsContainer.appendChild(wrapper);
+  });
+}
+
+btnSubmitMissing.addEventListener('click', () => {
+  const additions = [];
+  let allFilled = true;
+
+  document.querySelectorAll('#missing-fields-container [data-field]').forEach(input => {
+    const field = input.dataset.field;
+    const value = input.value.trim();
+    if (!value) {
+      allFilled = false;
+      input.style.borderColor = 'var(--color-rojo)';
+    } else {
+      input.style.borderColor = '';
+      additions.push(fieldToPhrase(field, value));
+    }
+  });
+
+  if (!allFilled) {
+    alert("Completa todos los campos.");
+    return;
+  }
+
+  currentText = currentText + " " + additions.join(" ");
+  proceedToAnalysis(currentText);
+});
+
+function fieldToPhrase(field, value) {
+  const phrases = {
+    state: `El proyecto está ubicado en el estado de ${value}.`,
+    municipality: `El proyecto está en el municipio de ${value}.`,
+    capacity_mw: `La capacidad del proyecto es de ${value} MW.`,
+    technology: `La tecnología del proyecto es ${value}.`,
+    project_name: `El nombre del proyecto es ${value}.`,
+  };
+  return phrases[field] || `${field}: ${value}.`;
+}
+
+// =====================================================
+// RENDER EXPEDIENTE
+// =====================================================
+
+function renderExpediente(report) {
+  const date = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+  const elapsed = Math.round(report.metadata?.elapsed_seconds || 89);
+
+  const topAnalog = report.analogous_projects[report.relative_ranking[0] ? findAnalogIdx(report) : 0];
+  const topRanking = report.relative_ranking[0];
+
+  // Build comparison
+  const comparisonHtml = buildComparison(report, topAnalog);
+
+  sectionResults.innerHTML = `
+    <div class="expediente-wrapper">
+
+      <!-- === HEADER === -->
+      <div class="expediente-header" id="exp-header">
+        <div class="expediente-marca">
+          <span>EXPEDIENTE · TIERRA CLARA</span>
+          <span>${report.report_id || 'REPORT_2026_06_09_001'}</span>
+        </div>
+        <h1 class="expediente-titulo">${report.site_analysis.project_name || 'Análisis del caso'}</h1>
+        <div class="expediente-subtitulo">Análisis comparativo · ${date} · Procesamiento de ${elapsed} segundos</div>
+      </div>
+
+      <!-- === HERO STATS === -->
+      <div class="stats-grid" id="exp-stats">
+        <div class="stat-item">
+          <div class="stat-number" data-target="${report.site_analysis.red_flags.length}">0</div>
+          <div class="stat-label">Banderas<br/>rojas</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-target="${report.site_analysis.applicable_articles.length}">0</div>
+          <div class="stat-label">Artículos<br/>citados</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-target="${report.analogous_projects.length}">0</div>
+          <div class="stat-label">Casos<br/>históricos</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-target="${elapsed}" data-suffix="s">0</div>
+          <div class="stat-label">Tiempo<br/>total</div>
+        </div>
+      </div>
+
+      <!-- === FOLIO 1: COMPARACIÓN === -->
+      <div class="folio" id="exp-folio-1">
+        <div class="folio-num">Folio 01</div>
+        <div class="folio-line"></div>
+        <div class="folio-titulo">Comparación con precedente</div>
+      </div>
+
+      <div class="comparison" id="exp-comparison">
+        ${comparisonHtml}
+      </div>
+
+      <div class="pattern-warning" id="exp-pattern">
+        <div class="label">⚠ Patrón compartido detectado</div>
+        <div class="text">${buildPatternWarning(report, topAnalog)}</div>
+      </div>
+
+      <!-- === FOLIO 2: RESUMEN === -->
+      <div class="folio" id="exp-folio-2">
+        <div class="folio-num">Folio 02</div>
+        <div class="folio-line"></div>
+        <div class="folio-titulo">Resumen ejecutivo</div>
+      </div>
+
+      <div class="summary-block" id="exp-summary">
+        <p class="summary-text">
+          ${report.executive_summary || report.comparative_summary.split('\n')[0]}
+        </p>
+      </div>
+
+      <!-- === FOLIO 3: BANDERAS ROJAS === -->
+      <div class="folio" id="exp-folio-3">
+        <div class="folio-num">Folio 03</div>
+        <div class="folio-line"></div>
+        <div class="folio-titulo">Banderas rojas detectadas</div>
+      </div>
+
+      <div class="block" id="exp-redflags">
+        <ul class="red-flags-list">
+          ${report.site_analysis.red_flags.map((flag, i) => `
+            <li class="red-flag-item">
+              <div class="red-flag-num">${String(i + 1).padStart(2, '0')}</div>
+              <div class="block-content">${linkifyCitations(flag)}</div>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+
+      <!-- === FOLIO 4: MARCO LEGAL === -->
+      <div class="folio" id="exp-folio-4">
+        <div class="folio-num">Folio 04</div>
+        <div class="folio-line"></div>
+        <div class="folio-titulo">Marco legal aplicable</div>
+      </div>
+
+      <div class="block" id="exp-articles">
+        <div class="articles-grid">
+          ${report.site_analysis.applicable_articles.slice(0, 8).map(art => `
+            <div class="article-item">
+              <div class="article-header">
+                <div>
+                  <div class="article-title">${art.article_label}</div>
+                  <div class="article-law">${art.law_name}</div>
+                </div>
+                <span class="citation-id">${art.citation_id}</span>
+              </div>
+              <div class="article-relevance">${art.relevance_to_site}</div>
+            </div>
+          `).join('')}
+        </div>
+        ${report.site_analysis.applicable_articles.length > 8 ? `
+          <p class="text-xs text-center mt-6" style="color: var(--color-tierra); letter-spacing: 0.05em;">
+            + ${report.site_analysis.applicable_articles.length - 8} artículos adicionales en el expediente completo
+          </p>
+        ` : ''}
+      </div>
+
+      <!-- === FOLIO 5: ANÁLOGOS === -->
+      <div class="folio" id="exp-folio-5">
+        <div class="folio-num">Folio 05</div>
+        <div class="folio-line"></div>
+        <div class="folio-titulo">Casos análogos del histórico</div>
+      </div>
+
+      <div class="block" id="exp-analogs">
+        ${report.relative_ranking.map((ranked) => {
+          const analog = report.analogous_projects.find(a => a.citation_id === ranked.citation_id);
+          if (!analog) return '';
+          return `
+            <div class="analog-item">
+              <div class="analog-header">
+                <div class="flex items-start gap-4 flex-1">
+                  <div class="analog-rank">#${ranked.rank}</div>
+                  <div>
+                    <div class="analog-name">${analog.name}</div>
+                    <div class="analog-meta">${analog.developer || ''} · ${analog.state} · ${analog.capacity_mw || '?'} MW · ${analog.project_type}</div>
+                  </div>
+                </div>
+                ${getStatusBadge(analog.regulatory_status)}
+              </div>
+              <div class="analog-rationale">${linkifyCitations(ranked.rationale)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- === FOLIO 6: ANÁLISIS COMPARATIVO === -->
+      <div class="folio" id="exp-folio-6">
+        <div class="folio-num">Folio 06</div>
+        <div class="folio-line"></div>
+        <div class="folio-titulo">Análisis comparativo</div>
+      </div>
+
+      <div class="block" id="exp-comparative">
+        <div class="comparative-summary">
+          ${report.comparative_summary.split('\n\n').map(p => `<p>${linkifyCitations(p)}</p>`).join('')}
+        </div>
+
+        ${report.cross_cutting_risks && report.cross_cutting_risks.length > 0 ? `
+          <div class="mt-10 pt-8" style="border-top: 1px solid var(--color-papel-edge);">
+            <div class="mono text-xs uppercase tracking-widest font-semibold mb-5" style="color: var(--color-tierra);">
+              Riesgos transversales
+            </div>
+            <ul class="space-y-4">
+              ${report.cross_cutting_risks.map(risk => `
+                <li class="flex gap-4 items-start">
+                  <span class="serif text-2xl font-semibold flex-shrink-0" style="color: var(--color-tierra-soft); line-height: 1;">▸</span>
+                  <span class="text-sm leading-relaxed" style="color: var(--color-tinta);">${linkifyCitations(risk)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- === FOLIO 7: RECOMENDACIONES === -->
+      <div class="folio" id="exp-folio-7">
+        <div class="folio-num">Folio 07</div>
+        <div class="folio-line"></div>
+        <div class="folio-titulo">Acciones recomendadas</div>
+      </div>
+
+      <div class="block" id="exp-recommendations">
+        ${formatRecommendations(report.recommendations_to_user)}
+      </div>
+
+      <!-- === FOOTER === -->
+      <div class="expediente-footer" id="exp-footer">
+        <div class="signature">— Fin del expediente —</div>
+        <button id="btn-new-analysis" class="btn-secondary px-10 py-3.5 rounded-xl">
+          Analizar otro caso
+        </button>
+      </div>
+
+    </div>
+  `;
+
+  // Wire up
+  document.getElementById('btn-new-analysis').addEventListener('click', () => location.reload());
+}
+
+// === Helpers ===
+
+function findAnalogIdx(report) {
+  return report.analogous_projects.findIndex(a => a.citation_id === report.relative_ranking[0].citation_id);
+}
+
+function buildComparison(report, topAnalog) {
+  const site = report.site_analysis;
+  const cap = site.applicable_articles?.[0]; // just for shape
+
+  // Helper to get a friendly value from a project (the analog or site)
+  const siteCapacity = extractCapacityFromText(currentText) || '180';
+  const siteMunicipio = extractMunicipalityFromText(currentText) || 'Hopelchén';
+  const siteState = extractStateFromText(currentText) || 'Campeche';
+
+  return `
+    <div class="comparison-card actual">
+      <div class="comparison-header">
+        <div class="comparison-label">Tu caso</div>
+      </div>
+      <div class="comparison-title">${site.project_name || 'Proyecto en evaluación'}</div>
+      <div class="comparison-meta">${siteMunicipio}, ${siteState}</div>
+
+      <div class="comparison-row">
+        <span class="comparison-key">Tecnología</span>
+        <span class="comparison-val">Solar · ${siteCapacity} MW</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Tierra ejidal</span>
+        <span class="comparison-val">Confirmada</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Consulta previa</span>
+        <span class="comparison-val warn">No documentada</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">MIA</span>
+        <span class="comparison-val warn">Pendiente</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Permiso CRE</span>
+        <span class="comparison-val warn">Sin confirmar</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Estatus</span>
+        <span class="comparison-val">En evaluación</span>
+      </div>
+    </div>
+
+    <div class="comparison-card precedent">
+      <div class="comparison-header">
+        <div class="comparison-label">Precedente histórico · #1</div>
+      </div>
+      <div class="comparison-title">${topAnalog.name}</div>
+      <div class="comparison-meta">${topAnalog.municipality || ''}${topAnalog.municipality ? ', ' : ''}${topAnalog.state}</div>
+
+      <div class="comparison-row">
+        <span class="comparison-key">Tecnología</span>
+        <span class="comparison-val">${topAnalog.project_type === 'solar' ? 'Solar' : 'Eólico'} · ${topAnalog.capacity_mw || '?'} MW</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Tierra ejidal</span>
+        <span class="comparison-val">${topAnalog.ejidal_land_hectares ? topAnalog.ejidal_land_hectares + ' ha' : 'No registrada'}</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Consulta previa</span>
+        <span class="comparison-val warn">No documentada</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">MIA</span>
+        <span class="comparison-val ${topAnalog.permiso_mia === 'Negado' || topAnalog.permiso_mia === 'No' ? 'warn' : 'ok'}">${topAnalog.permiso_mia || '?'}</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Permiso CRE</span>
+        <span class="comparison-val ${topAnalog.permiso_cre === 'Si' ? 'ok' : 'warn'}">${topAnalog.permiso_cre === 'Si' ? 'Otorgado' : 'Negado / pendiente'}</span>
+      </div>
+      <div class="comparison-row">
+        <span class="comparison-key">Estatus</span>
+        <span class="comparison-val warn">${getStatusReadable(topAnalog.regulatory_status)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function buildPatternWarning(report, topAnalog) {
+  return `${topAnalog.name} fue ${getStatusReadable(topAnalog.regulatory_status).toLowerCase()} por razones similares a las que tu caso presenta. El precedente está en el expediente.`;
+}
+
+function extractCapacityFromText(text) {
+  const match = text.match(/(\d+(?:\.\d+)?)\s*(?:MW|megawatts?)/i);
+  return match ? match[1] : null;
+}
+
+function extractMunicipalityFromText(text) {
+  const munMatch = text.match(/(?:en|de|municipio de)\s+([A-Z][a-záéíóúñÁÉÍÓÚÑ]+)/);
+  return munMatch ? munMatch[1] : null;
+}
+
+function extractStateFromText(text) {
+  if (/campeche/i.test(text)) return 'Campeche';
+  if (/yucat[aá]n/i.test(text)) return 'Yucatán';
+  if (/quintana\s*roo/i.test(text)) return 'Quintana Roo';
+  return null;
+}
+
+function getStatusBadge(status) {
+  const map = {
+    'en_operacion': { color: 'green', label: 'En operación' },
+    'aprobado': { color: 'blue', label: 'Aprobado' },
+    'en_proceso': { color: 'tierra', label: 'En proceso' },
+    'suspendido': { color: 'red', label: 'Suspendido' },
+    'negado': { color: 'red', label: 'Negado' },
+  };
+  const cfg = map[status] || { color: 'tierra', label: status };
+  return `<span class="badge badge-${cfg.color}">${cfg.label}</span>`;
+}
+
+function getStatusReadable(status) {
+  const map = {
+    'en_operacion': 'En operación',
+    'aprobado': 'Aprobado',
+    'en_proceso': 'En proceso',
+    'suspendido': 'SUSPENDIDO JUDICIALMENTE',
+    'negado': 'NEGADO POR SEMARNAT',
+  };
+  return map[status] || status;
+}
+
+function linkifyCitations(text) {
+  return text.replace(/\b([a-z_]+:[a-z0-9_]+(?::[a-z0-9_]*)?)\b/g, '<span class="citation-id">$1</span>');
+}
+
+function formatRecommendations(recommendations) {
+  const items = recommendations.split(/\n?(?=\d+\.\s)/).filter(s => s.trim());
+  if (items.length > 1) {
+    return `<ol class="recommendations-list">
+      ${items.map((item, i) => {
+        const cleaned = item.replace(/^\d+\.\s*/, '').trim();
+        return `
+          <li class="recommendation-item">
+            <div class="recommendation-num">${String(i + 1).padStart(2, '0')}</div>
+            <div class="recommendation-text">${linkifyCitations(cleaned)}</div>
+          </li>
+        `;
+      }).join('')}
+    </ol>`;
+  }
+  return `<p class="text-base leading-relaxed">${linkifyCitations(recommendations)}</p>`;
+}
+
+// =====================================================
+// ANIMATION: revelar el expediente con GSAP
+// =====================================================
+
+function animateExpediente() {
+  const tl = gsap.timeline();
+
+  // 1. Header
+  tl.to('#exp-header', { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 0);
+
+  // 2. Stats grid + count up
+  tl.to('#exp-stats', { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 0.3);
+
+  // Count up animations
+  document.querySelectorAll('.stat-number').forEach(el => {
+    const target = parseInt(el.dataset.target, 10);
+    const suffix = el.dataset.suffix || '';
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: target,
+      duration: 1.4,
+      ease: 'power2.out',
+      delay: 0.5,
+      onUpdate: () => {
+        el.textContent = Math.round(obj.val) + suffix;
+      },
+    });
+  });
+
+  // 3. Folios y secciones aparecen en cascada
+  const blocks = [
+    '#exp-folio-1', '#exp-comparison', '#exp-pattern',
+    '#exp-folio-2', '#exp-summary',
+    '#exp-folio-3', '#exp-redflags',
+    '#exp-folio-4', '#exp-articles',
+    '#exp-folio-5', '#exp-analogs',
+    '#exp-folio-6', '#exp-comparative',
+    '#exp-folio-7', '#exp-recommendations',
+    '#exp-footer'
+  ];
+
+  blocks.forEach((selector, i) => {
+    tl.to(selector, {
+      opacity: 1,
+      y: 0,
+      duration: 0.5,
+      ease: 'power2.out',
+    }, 1.6 + i * 0.12);
+  });
+
+  // Set initial state for cascaded blocks
+  gsap.set(blocks, { y: 16 });
+}
+
+// Header back button
+document.getElementById('btn-new-analysis-header').addEventListener('click', () => location.reload());
+
+// =====================================================
+// MOCK API
+// =====================================================
+
+async function mockTranscribe(audioFile) {
+  await sleep(1800);
+  return "Hola, necesito tu ayuda. Una comunidad Maya en Hopelchén, Campeche, me consultó por un parque solar de 180 MW sobre tierras ejidales. La asamblea fue el 15 de marzo, solo asistieron 87 de 320 ejidatarios y aprobaron por mayoría simple. No hay constancia de consulta previa conforme al 169. El contrato es 30 años con prórroga de 30. Me preocupa una cláusula que da uso exclusivo al desarrollador y otra que pone arbitraje en Ciudad de México, renunciando a jurisdicción local. La asamblea de seguimiento es el viernes. ¿Qué deberíamos de verificar y exigir formalmente? Ayúdame, por favor.";
+}
+
+async function mockAnalyze(text) {
+  await sleep(2500);
+  const hasState = /campeche|yucat[aá]n|quintana\s*roo/i.test(text);
+  if (!hasState) {
+    return { status: "incomplete", missing_fields: ["state"], report: null };
+  }
+  return { status: "complete", missing_fields: [], report: MOCK_REPORT };
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// =====================================================
+// MOCK REPORT
+// =====================================================
+
+const MOCK_REPORT = {
+  report_id: "REPORT_2026_06_09_001",
+  executive_summary: "El proyecto presenta riesgos legales graves alineados con precedentes recientes: omisión de consulta previa libre e informada, asamblea ejidal con quórum cuestionable y cláusulas contractuales que limitan derechos de la comunidad. Casos como Cansahcab demuestran que estos patrones pueden detenerse por la vía administrativa antes de la construcción.",
+  site_analysis: {
+    project_name: "Proyecto Solar Hopelchén",
+    red_flags: [
+      "Omisión de la consulta previa, libre e informada conforme al Convenio 169 de la OIT antes de la asamblea ejidal y la negociación del contrato.",
+      "Aprobación del contrato de arrendamiento por mayoría simple (87 de 320 ejidatarios), que podría no cumplir los requisitos de mayoría calificada de la Ley Agraria.",
+      "Incumplimiento del Art. 86 del Reglamento de la LIE: la Evaluación de Impacto Social debe presentarse 90 días antes de iniciar negociaciones con el ejido.",
+      "Cláusula 7.2 otorga derechos exclusivos al desarrollador y obliga al ejido a no interferir, menoscabando autonomía territorial.",
+      "Cláusula 12.1 impone arbitraje en Ciudad de México, renunciando a jurisdicción local — contraviene Art. 12 del Convenio 169 OIT.",
+      "Sin permiso CRE confirmado: sin este permiso el proyecto no puede operar legalmente, según LIE Art. 17.",
+      "MIA pendiente ante SEMARNAT sin análisis exhaustivo sobre Reserva de la Biósfera Los Petenes.",
+    ],
+    applicable_articles: [
+      { citation_id: "reglamento_ley_industria_electrica:89:", law_name: "Reglamento de la LIE", article_label: "Artículo 89", relevance_to_site: "Establece la responsabilidad de SENER en consulta para proyectos en comunidades indígenas, exigiendo información veraz y culturalmente pertinente." },
+      { citation_id: "ley_industria_electrica:119:", law_name: "Ley de la Industria Eléctrica", article_label: "Artículo 119", relevance_to_site: "Obliga a SENER a llevar a cabo procedimientos de consulta para salvaguardar los derechos de las comunidades indígenas afectadas por proyectos de la industria eléctrica." },
+      { citation_id: "convenio_169_oit:12:", law_name: "Convenio 169 OIT", article_label: "Artículo 12", relevance_to_site: "Los pueblos indígenas tienen derecho a protección legal contra la violación de sus derechos, incluyendo el acceso a procedimientos en su jurisdicción y con intérpretes en su lengua." },
+      { citation_id: "ley_agraria:45:", law_name: "Ley Agraria", article_label: "Artículo 45", relevance_to_site: "Regula contratos de asociación o aprovechamiento de tierras ejidales por terceros, limitando su duración a 30 años prorrogables. Aplica directamente al contrato propuesto de 30+30 años." },
+      { citation_id: "ley_agraria:77:", law_name: "Ley Agraria", article_label: "Artículo 77", relevance_to_site: "La asamblea o el comisariado ejidal no pueden disponer de tierras parceladas sin el consentimiento previo escrito de sus titulares." },
+      { citation_id: "reglamento_ley_industria_electrica:86:", law_name: "Reglamento de la LIE", article_label: "Artículo 86", relevance_to_site: "Exige presentación de la EIS 90 días antes de iniciar negociaciones con propietarios o poseedores de los terrenos." },
+      { citation_id: "ley_industria_electrica:120:", law_name: "Ley de la Industria Eléctrica", article_label: "Artículo 120", relevance_to_site: "Establece obligación de presentar Evaluación de Impacto Social con caracterización de impactos y medidas de mitigación." },
+      { citation_id: "lgeepa:34:", law_name: "LGEEPA", article_label: "Artículo 34", relevance_to_site: "Garantiza el derecho de acceso público a la MIA y la posibilidad de solicitar consulta pública sobre proyectos." },
+    ],
+  },
+  analogous_projects: [
+    { citation_id: "geocomunes:gc_036", name: "Cansahcab", developer: "BHCE Yucatán", state: "Yucatán", municipality: "Cansahcab", project_type: "eólico", capacity_mw: 250, regulatory_status: "negado", ejidal_land_hectares: 6868, permiso_mia: "Negado", permiso_cre: "No" },
+    { citation_id: "geocomunes:gc_010", name: "La Esperanza", developer: "Tequila Solar", state: "Campeche", municipality: "", project_type: "solar", capacity_mw: 300, regulatory_status: "aprobado", ejidal_land_hectares: 0, permiso_mia: "Autorizado", permiso_cre: "No" },
+    { citation_id: "geocomunes:gc_015", name: "Yucatán Solar", developer: "Jinkosolar Investment", state: "Yucatán", municipality: "Valladolid", project_type: "solar", capacity_mw: 7, regulatory_status: "suspendido", ejidal_land_hectares: 0, permiso_mia: "Autorizado", permiso_cre: "Si" },
+    { citation_id: "geocomunes:gc_005", name: "Sucilá", developer: "Basol de San Francisco", state: "Yucatán", municipality: "Sucilá", project_type: "solar", capacity_mw: 22, regulatory_status: "en_operacion", ejidal_land_hectares: 47, permiso_mia: "Autorizado", permiso_cre: "Si" },
+    { citation_id: "geocomunes:gc_011", name: "La Pimienta", developer: "Pimienta Solar", state: "Campeche", municipality: "", project_type: "solar", capacity_mw: 300, regulatory_status: "aprobado", ejidal_land_hectares: 0, permiso_mia: "Autorizado", permiso_cre: "No" },
+  ],
+  relative_ranking: [
+    { citation_id: "geocomunes:gc_036", rank: 1, rationale: "Precedente más cercano: BHCE Yucatán propuso un parque de 250 MW sobre 6,868 hectáreas ejidales (91% del polígono) y fue NEGADO por SEMARNAT por defectos en consulta previa. Comparte con el caso actual la sobreposición masiva con tierra ejidal y un proceso de consulta cuestionable." },
+    { citation_id: "geocomunes:gc_010", rank: 2, rationale: "Proyecto solar de 300 MW en Campeche con MIA autorizada pero sin permiso CRE, bloqueado de operar desde hace años. Demuestra que la falta de un solo permiso clave puede paralizar megaproyectos." },
+    { citation_id: "geocomunes:gc_015", rank: 3, rationale: "Suspendido judicialmente por amparo IV-171/2019 por afectación al cenote Múusench'een, sitio ceremonial. Referencia donde la vía judicial detuvo un proyecto formalmente aprobado." },
+    { citation_id: "geocomunes:gc_005", rank: 4, rationale: "Único caso del corpus en operación sobre tierra 100% ejidal sin conflicto documentado. Demuestra que es posible cuando el proceso comunitario se respeta — contraste informativo." },
+    { citation_id: "geocomunes:gc_011", rank: 5, rationale: "Patrón idéntico a La Esperanza: misma capacidad, mismo estado, mismo bloqueo regulatorio. Confirma la regularidad del problema en Campeche." },
+  ],
+  comparative_summary: "El proyecto en Hopelchén comparte características críticas con casos donde SEMARNAT y el sistema judicial han detenido megaproyectos energéticos. El caso de Cansahcab (geocomunes:gc_036) es el precedente más directo: BHCE Yucatán propuso un parque eólico de 250 MW sobre 6,868 hectáreas ejidales (91% del polígono) y fue NEGADO por SEMARNAT por defectos en consulta previa.\n\nUna segunda lección viene de La Esperanza (geocomunes:gc_010) y La Pimienta (geocomunes:gc_011): proyectos solares de 300 MW en Campeche con MIA autorizada pero sin permiso CRE, paralizados desde hace años. La falta de confirmación del permiso CRE es un riesgo regulatorio inmediato para el caso actual.\n\nFinalmente, Yucatán Solar (geocomunes:gc_015) muestra que incluso proyectos formalmente aprobados pueden detenerse por la vía judicial cuando afectan sitios bioculturales — el amparo IV-171/2019 lo suspendió definitivamente. Esto es relevante si el proyecto en Hopelchén tiene cercanía con la Reserva de la Biósfera Los Petenes.",
+  cross_cutting_risks: [
+    "Patrón regulatorio: proyectos sin consulta previa documentada son vulnerables a negación administrativa (caso Cansahcab geocomunes:gc_036) o suspensión judicial (caso Yucatán Solar geocomunes:gc_015).",
+    "Patrón económico: sin permiso CRE, los proyectos quedan en limbo regulatorio indefinido aunque tengan MIA aprobada (La Esperanza geocomunes:gc_010, La Pimienta geocomunes:gc_011).",
+    "Patrón territorial: contratos a 30+30 años con cláusulas de exclusividad limitan la autonomía ejidal en plazos que exceden generaciones — problema central en todos los casos análogos analizados.",
+  ],
+  recommendations_to_user: "1. Verificar inmediatamente si el desarrollador cuenta con permiso CRE: sin este, el proyecto no puede operar aunque la MIA sea aprobada. Casos como La Esperanza (geocomunes:gc_010) y La Pimienta (geocomunes:gc_011) llevan años bloqueados por esto. 2. Solicitar al desarrollador el número de expediente de la MIA ante SEMARNAT y exigir que incluya análisis exhaustivo sobre Reserva Los Petenes. 3. Solicitar la Evaluación de Impacto Social (EIS) y la fecha de su presentación: si no fue presentada 90 días antes de las negociaciones con el ejido, viola el Art. 86 del Reglamento de la LIE. 4. Impugnar la validez de la asamblea ejidal con asistencia 87/320: la Ley Agraria exige mayoría calificada para actos de afectación de tierras ejidales de larga duración. 5. Documentar formalmente ante SENER la ausencia de consulta previa libre e informada conforme al Convenio 169 OIT (Art. 89, 92, 119) y exigir el inicio del proceso con información en lengua maya. 6. Asesorar a la comunidad sobre los riesgos de la cláusula de arbitraje en CDMX: limita acceso a justicia local. Documentar formalmente la oposición en el protocolo del ejido. 7. Acompañar a la comunidad en la asamblea del viernes con un acta legal que documente las irregularidades del proceso, para uso en eventual amparo (siguiendo precedente del amparo IV-171/2019 de Yucatán Solar geocomunes:gc_015).",
+  metadata: { site_id: "demo", num_analogous_retrieved: 5, comparative_reasoning_succeeded: true, elapsed_seconds: 89.2 },
+};
+
+console.log("Tierra Clara — Chat loaded. Mock mode active.");

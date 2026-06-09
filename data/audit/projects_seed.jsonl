@@ -1,0 +1,76 @@
+{"timestamp": "2026-06-08T11:53:53.828597+00:00", "source_id": "gc_001", "name": "San Ignacio", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:54.080000+00:00", "source_id": "gc_002", "name": "Ticul A", "status": "upserted", "is_emblematic": true, "num_key_factors": 8, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:54.329504+00:00", "source_id": "gc_003", "name": "Ticul B", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:54.577191+00:00", "source_id": "gc_004", "name": "Justicia Social", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:54.836067+00:00", "source_id": "gc_005", "name": "Sucilá", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:55.084132+00:00", "source_id": "gc_006", "name": "Kiin", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:55.360018+00:00", "source_id": "gc_007", "name": "Telchac", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:55.615057+00:00", "source_id": "gc_008", "name": "San Francisco", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:55.864870+00:00", "source_id": "gc_009", "name": "Polyuc", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:56.112320+00:00", "source_id": "gc_010", "name": "La Esperanza", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:56.362797+00:00", "source_id": "gc_011", "name": "La Pimienta", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:56.610018+00:00", "source_id": "gc_012", "name": "Oxcum-Umán", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:56.957336+00:00", "source_id": "gc_013", "name": "Uayma", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:57.271577+00:00", "source_id": "gc_014", "name": "San Felipe", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:57.519693+00:00", "source_id": "gc_015", "name": "Yucatán Solar", "status": "upserted", "is_emblematic": true, "num_key_factors": 7, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:57.767478+00:00", "source_id": "gc_016", "name": "San Juan", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:58.014360+00:00", "source_id": "gc_017", "name": "El Ramonal", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:58.260803+00:00", "source_id": "gc_018", "name": "Lázaro Cardenas", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:58.508441+00:00", "source_id": "gc_019", "name": "Yuumilik", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:58.759629+00:00", "source_id": "gc_020", "name": "Dzilam Bravo", "status": "upserted", "is_emblematic": true, "num_key_factors": 7, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:59.006464+00:00", "source_id": "gc_021", "name": "Tizimín", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:59.256307+00:00", "source_id": "gc_022", "name": "Chacabal I", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:59.506264+00:00", "source_id": "gc_023", "name": "Chacabal II", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:53:59.754605+00:00", "source_id": "gc_024", "name": "Chicxulub", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:00.101678+00:00", "source_id": "gc_025", "name": "Kabil", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:00.351757+00:00", "source_id": "gc_026", "name": "Progreso", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:00.621139+00:00", "source_id": "gc_027", "name": "Sinanché I y II", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:00.868838+00:00", "source_id": "gc_028", "name": "Temax", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:01.132742+00:00", "source_id": "gc_029", "name": "Tunkas", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:01.436187+00:00", "source_id": "gc_030", "name": "Proyecto eólico ElawanWind", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:01.686401+00:00", "source_id": "gc_031", "name": "Proyecto eólico Gesan", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:01.941766+00:00", "source_id": "gc_032", "name": "Kimbila", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:02.189693+00:00", "source_id": "gc_033", "name": "Pich", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:02.437251+00:00", "source_id": "gc_034", "name": "Cozumel II", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:02.684790+00:00", "source_id": "gc_035", "name": "Champotón", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:02.933430+00:00", "source_id": "gc_036", "name": "Cansahcab", "status": "upserted", "is_emblematic": true, "num_key_factors": 8, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:03.179992+00:00", "source_id": "gc_037", "name": "La Peninsula", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T11:54:03.426406+00:00", "source_id": "gc_038", "name": "Cozumel", "status": "upserted", "is_emblematic": false, "num_key_factors": 0, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:38.767766+00:00", "source_id": "gc_001", "name": "San Ignacio", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:39.075598+00:00", "source_id": "gc_002", "name": "Ticul A", "status": "upserted", "is_emblematic": true, "num_key_factors": 8, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:39.379769+00:00", "source_id": "gc_003", "name": "Ticul B", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:39.689689+00:00", "source_id": "gc_004", "name": "Justicia Social", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:39.938222+00:00", "source_id": "gc_005", "name": "Sucilá", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:40.186054+00:00", "source_id": "gc_006", "name": "Kiin", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:40.432077+00:00", "source_id": "gc_007", "name": "Telchac", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:40.678551+00:00", "source_id": "gc_008", "name": "San Francisco", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:41.017997+00:00", "source_id": "gc_009", "name": "Polyuc", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:41.265334+00:00", "source_id": "gc_010", "name": "La Esperanza", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:41.513355+00:00", "source_id": "gc_011", "name": "La Pimienta", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:41.839164+00:00", "source_id": "gc_012", "name": "Oxcum-Umán", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:42.145286+00:00", "source_id": "gc_013", "name": "Uayma", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:42.451572+00:00", "source_id": "gc_014", "name": "San Felipe", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:42.758511+00:00", "source_id": "gc_015", "name": "Yucatán Solar", "status": "upserted", "is_emblematic": true, "num_key_factors": 7, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:43.043232+00:00", "source_id": "gc_016", "name": "San Juan", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:43.291112+00:00", "source_id": "gc_017", "name": "El Ramonal", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:43.537742+00:00", "source_id": "gc_018", "name": "Lázaro Cardenas", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:43.783772+00:00", "source_id": "gc_019", "name": "Yuumilik", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:44.090986+00:00", "source_id": "gc_020", "name": "Dzilam Bravo", "status": "upserted", "is_emblematic": true, "num_key_factors": 7, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:44.398557+00:00", "source_id": "gc_021", "name": "Tizimín", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:44.706590+00:00", "source_id": "gc_022", "name": "Chacabal I", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:45.020955+00:00", "source_id": "gc_023", "name": "Chacabal II", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:45.271272+00:00", "source_id": "gc_024", "name": "Chicxulub", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:45.518534+00:00", "source_id": "gc_025", "name": "Kabil", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:45.765397+00:00", "source_id": "gc_026", "name": "Progreso", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:46.035137+00:00", "source_id": "gc_027", "name": "Sinanché I y II", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:46.283015+00:00", "source_id": "gc_028", "name": "Temax", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:46.531071+00:00", "source_id": "gc_029", "name": "Tunkas", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:46.857999+00:00", "source_id": "gc_030", "name": "Proyecto eólico ElawanWind", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:47.107029+00:00", "source_id": "gc_031", "name": "Proyecto eólico Gesan", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:47.353198+00:00", "source_id": "gc_032", "name": "Kimbila", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:47.675692+00:00", "source_id": "gc_033", "name": "Pich", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:47.936540+00:00", "source_id": "gc_034", "name": "Cozumel II", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:48.190021+00:00", "source_id": "gc_035", "name": "Champotón", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:48.435668+00:00", "source_id": "gc_036", "name": "Cansahcab", "status": "upserted", "is_emblematic": true, "num_key_factors": 8, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:48.698763+00:00", "source_id": "gc_037", "name": "La Peninsula", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
+{"timestamp": "2026-06-08T12:29:48.944060+00:00", "source_id": "gc_038", "name": "Cozumel", "status": "upserted", "is_emblematic": false, "num_key_factors": 3, "embedding_length": 768}
