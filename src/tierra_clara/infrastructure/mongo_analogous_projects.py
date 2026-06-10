@@ -47,6 +47,10 @@ class MongoAnalogousProjectsClient:
                     "relevance": {"$meta": "vectorSearchScore"},
                 }
             },
+            # Orden determinista: por score desc y, en caso de empate exacto,
+            # por source_id asc — para que el conjunto que se pasa al ranking
+            # de Gemini sea idéntico entre corridas con el mismo input.
+            {"$sort": {"relevance": -1, "source_id": 1}},
         ]
         docs = await asyncio.to_thread(lambda: list(self._collection.aggregate(pipeline)))
         return [

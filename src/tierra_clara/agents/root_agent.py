@@ -11,6 +11,10 @@ from tierra_clara.prompts.extraction import EXTRACTION_INSTRUCTION
 
 log = logging.getLogger(__name__)
 
+# Fixed seed + temperature=0 to make extraction/transcription reproducible
+# (la extracción alimenta TODO el pipeline; su variabilidad cascadea al ranking).
+_SEED = 42
+
 _OUTPUT_RE = __import__("re").compile(r"\{.*\}", __import__("re").DOTALL)
 
 TRANSCRIPTION_PROMPT = (
@@ -38,6 +42,7 @@ async def transcribe_audio(
             types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
             types.Part(text=TRANSCRIPTION_PROMPT),
         ],
+        config=types.GenerateContentConfig(temperature=0, seed=_SEED),
     )
     text = (response.text or "").strip()
     log.info("transcribe_audio: %d bytes → %d chars", len(audio_bytes), len(text))
@@ -80,6 +85,7 @@ async def extract_site_input(
         response = await genai_client.aio.models.generate_content(
             model="gemini-2.5-flash",
             contents=prompt,
+            config=types.GenerateContentConfig(temperature=0, seed=_SEED),
         )
         raw = response.text or ""
         result = _parse_extraction_response(raw)

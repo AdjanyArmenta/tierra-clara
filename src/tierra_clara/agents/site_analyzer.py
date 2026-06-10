@@ -98,7 +98,7 @@ def make_site_analyzer_agent(
         model="gemini-2.5-flash",
         instruction=SITE_ANALYZER_INSTRUCTION,
         tools=[search_regulation],
-        # temperature=0 reduces nondeterminism in output formatting.
+        # temperature=0 + seed fijo reducen el no-determinismo de salida.
         # The 8-call budget is enforced via the system prompt instruction.
-        generate_content_config=genai_types.GenerateContentConfig(temperature=0),
+        generate_content_config=genai_types.GenerateContentConfig(temperature=0, seed=42),
     )

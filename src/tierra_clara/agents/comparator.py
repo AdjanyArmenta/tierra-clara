@@ -211,7 +211,7 @@ async def _run_comparative_reasoning(
     analogous_json = json.dumps(analogous_projects, ensure_ascii=False, indent=2)
     prompt = build_comparative_prompt(site_json, analogous_json)
 
-    _step2_config = genai_types.GenerateContentConfig(temperature=0)
+    _step2_config = genai_types.GenerateContentConfig(temperature=0, seed=42)
     _step2_corrective_prompts = [
         (
             "El JSON producido no es válido o falta el bloque <output_json>.\n"
