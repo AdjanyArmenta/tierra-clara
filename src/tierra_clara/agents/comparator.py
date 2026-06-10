@@ -9,9 +9,14 @@ from pathlib import Path
 import google.genai as genai
 from google.adk.runners import InMemoryRunner
 from google.genai import types
+from google.genai import types as genai_types
 from pydantic import ValidationError
 
-from tierra_clara.agents.site_analyzer import extract_site_analysis, make_site_analyzer_agent
+from tierra_clara.agents.site_analyzer import (
+    _try_extract_json_fallback,
+    extract_site_analysis,
+    make_site_analyzer_agent,
+)
 from tierra_clara.domain.ports.analogous_projects import AnalogousProjectsSearchPort
 from tierra_clara.domain.ports.embedding import EmbeddingPort
 from tierra_clara.domain.ports.regulation import RegulationSearchPort
@@ -68,6 +73,26 @@ def _log_run(
 # ── Site analysis (step 1a) ───────────────────────────────────────────────────
 
 
+_CORRECTIVE_PROMPTS = [
+    (
+        "Tu análisis fue correcto pero la respuesta no incluyó el bloque de salida estructurada. "
+        "Reproduce EXACTAMENTE el mismo análisis en el formato requerido, envuelto en:\n"
+        "<output_json>\n{ ... }\n</output_json>\n"
+        "No cambies el contenido del análisis. Solo el formato."
+    ),
+    (
+        "El bloque <output_json> sigue faltando o malformado. "
+        "Escribe ÚNICAMENTE el bloque JSON, sin texto antes ni después:\n\n"
+        "<output_json>\n"
+        '{"site_id": "...", "project_name": "...", "summary": "...", '
+        '"applicable_articles": [...], "community_rights": [...], '
+        '"red_flags": [...], "required_procedures": [...], '
+        '"data_gaps": [...], "queries_made": [...]}\n'
+        "</output_json>"
+    ),
+]
+
+
 async def _analyze_site(
     runner: InMemoryRunner,
     site_input: SiteInput,
@@ -93,11 +118,47 @@ async def _analyze_site(
     elapsed = time.monotonic() - t0
 
     analysis = extract_site_analysis(raw_response)
-    if analysis is None:
-        log.warning("site_analyzer returned no valid output for site %s", site_input.site_id)
-    else:
+    if analysis is not None:
         log.info("site_analyzer completed site %s in %.1fs", site_input.site_id, elapsed)
-    return analysis, elapsed
+        return analysis, elapsed
+
+    # Two corrective retries with progressively more explicit prompts
+    for attempt, corrective_text in enumerate(_CORRECTIVE_PROMPTS, start=1):
+        log.warning(
+            "site_analyzer: attempt %d parse failed for site %s — sending corrective retry %d",
+            attempt,
+            site_input.site_id,
+            attempt,
+        )
+        corrective = types.Content(
+            role="user",
+            parts=[types.Part(text=corrective_text)],
+        )
+        raw_response = ""
+        async for event in runner.run_async(
+            user_id=user_id,
+            session_id=session.id,
+            new_message=corrective,
+        ):
+            if event.is_final_response() and event.content and event.content.parts:
+                raw_response = event.content.parts[0].text or ""
+
+        analysis = extract_site_analysis(raw_response)
+        if analysis is not None:
+            log.info(
+                "site_analyzer: corrective retry %d succeeded for site %s (total %.1fs)",
+                attempt,
+                site_input.site_id,
+                time.monotonic() - t0,
+            )
+            return analysis, time.monotonic() - t0
+
+    log.error(
+        "site_analyzer: all attempts failed for site %s (%.1fs elapsed)",
+        site_input.site_id,
+        time.monotonic() - t0,
+    )
+    return None, time.monotonic() - t0
 
 
 # ── Analogous query construction (step 1b) ───────────────────────────────────
@@ -115,10 +176,20 @@ def _build_analogous_query(site: SiteInput) -> str:
 
 def _extract_comparative_output(text: str) -> ComparativeOutput | None:
     match = _OUTPUT_RE.search(text)
-    if not match:
-        log.warning("comparator: no <output_json> tag in step-2 response")
-        return None
-    raw = match.group(1).strip()
+    if match:
+        raw = match.group(1).strip()
+    else:
+        log.warning("comparator: no <output_json> tag in step-2 — attempting direct JSON extraction")
+        data = _try_extract_json_fallback(text)
+        if data is None:
+            log.warning("comparator: no JSON object found in step-2 response (len=%d)", len(text))
+            return None
+        try:
+            return ComparativeOutput.model_validate(data)
+        except ValidationError as exc:
+            log.warning("comparator: step-2 fallback Pydantic validation failed — %s", exc)
+            return None
+
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -140,26 +211,47 @@ async def _run_comparative_reasoning(
     analogous_json = json.dumps(analogous_projects, ensure_ascii=False, indent=2)
     prompt = build_comparative_prompt(site_json, analogous_json)
 
-    for attempt in range(2):
+    _step2_config = genai_types.GenerateContentConfig(temperature=0)
+    _step2_corrective_prompts = [
+        (
+            "El JSON producido no es válido o falta el bloque <output_json>.\n"
+            f"Tu respuesta anterior fue:\n{{prev_text}}\n\n"
+            "Corrige el JSON y responde SOLO con el bloque <output_json>...</output_json> "
+            "corregido. Debe incluir: comparative_summary, cross_cutting_risks, "
+            "relative_ranking, recommendations_to_user, executive_summary."
+        ),
+        (
+            "Sigue faltando el bloque requerido. Escribe ÚNICAMENTE:\n\n"
+            "<output_json>\n"
+            '{"executive_summary": "...", "comparative_summary": "...", '
+            '"cross_cutting_risks": [...], "relative_ranking": [...], '
+            '"recommendations_to_user": "..."}\n'
+            "</output_json>"
+        ),
+    ]
+
+    prev_text = ""
+    for attempt in range(3):
+        if attempt == 0:
+            current_prompt = prompt
+        else:
+            template = _step2_corrective_prompts[min(attempt - 1, 1)]
+            current_prompt = template.replace("{prev_text}", prev_text[:500])
+            log.warning("comparator: step-2 attempt %d failed — sending corrective retry %d", attempt, attempt)
+
         response = await genai_client.aio.models.generate_content(
             model="gemini-2.5-flash",
-            contents=prompt,
+            contents=current_prompt,
+            config=_step2_config,
         )
-        text = response.text or ""
-        result = _extract_comparative_output(text)
+        prev_text = response.text or ""
+        result = _extract_comparative_output(prev_text)
         if result is not None:
+            if attempt > 0:
+                log.info("comparator: step-2 corrective retry %d succeeded", attempt)
             return result
-        if attempt == 0:
-            log.warning("comparator: step-2 attempt 1 failed — sending corrective prompt")
-            prompt = (
-                "El JSON producido no es válido o falta el bloque <output_json>.\n"
-                f"Tu respuesta anterior fue:\n{text}\n\n"
-                "Corrige el JSON y responde SOLO con el bloque <output_json>...</output_json> "
-                "corregido. Debe incluir: comparative_summary, cross_cutting_risks, "
-                "relative_ranking, recommendations_to_user."
-            )
 
-    log.error("comparator: step-2 failed after 2 attempts")
+    log.error("comparator: step-2 failed after 3 attempts")
     return None
 
 
