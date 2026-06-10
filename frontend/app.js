@@ -1,7 +1,8 @@
 // =====================================================
 // TIERRA CLARA — Expediente digital
-// Mock data version: works without backend.
 // =====================================================
+
+const API_BASE = 'http://localhost:8000';
 
 // === DOM ===
 const sectionInput        = document.getElementById('section-input');
@@ -9,6 +10,9 @@ const sectionTranscription = document.getElementById('section-transcription');
 const sectionMissing      = document.getElementById('section-missing');
 const sectionLoading      = document.getElementById('section-loading');
 const sectionResults      = document.getElementById('section-results');
+
+// Saved so showError can restore the spinner after retry
+const _LOADING_HTML_INNER = sectionLoading.innerHTML;
 
 const audioInput          = document.getElementById('audio-input');
 const audioPreview        = document.getElementById('audio-preview');
@@ -28,7 +32,7 @@ const btnBackToInput            = document.getElementById('btn-back-to-input');
 const missingFieldsContainer = document.getElementById('missing-fields-container');
 const btnSubmitMissing       = document.getElementById('btn-submit-missing');
 
-const loadingMessage = document.getElementById('loading-message');
+let loadingMessage = document.getElementById('loading-message');
 const headerBack     = document.getElementById('header-back');
 
 // === State ===
@@ -183,17 +187,20 @@ btnSubmitInput.addEventListener('click', async () => {
     showSection(sectionLoading);
     loadingMessage.textContent = 'Transcribiendo el audio...';
     try {
-      const transcription = await mockTranscribe(currentAudioFile);
+      const transcription = await transcribeAudio(currentAudioFile);
       currentText = transcription;
       transcriptionText.value = transcription;
       showSection(sectionTranscription);
-    } catch {
-      alert('Error al transcribir. Intenta de nuevo.');
-      showSection(sectionInput);
+    } catch (err) {
+      console.error('Transcription error:', err);
+      showError(
+        `No pudimos transcribir el audio.<br>${err.message || '¿Está corriendo el backend?'}`,
+        sectionInput
+      );
     }
   } else if (textInput.value.trim()) {
     currentText = textInput.value.trim();
-    proceedToAnalysis(currentText);
+    proceedToAnalysis(currentText, sectionInput);
   } else {
     alert('Sube un audio, graba uno, o escribe una descripción.');
   }
@@ -206,7 +213,7 @@ btnSubmitInput.addEventListener('click', async () => {
 btnConfirmTranscription.addEventListener('click', () => {
   currentText = transcriptionText.value.trim();
   if (!currentText) { alert('La transcripción está vacía.'); return; }
-  proceedToAnalysis(currentText);
+  proceedToAnalysis(currentText, sectionTranscription);
 });
 
 btnBackToInput.addEventListener('click', () => showSection(sectionInput));
@@ -215,7 +222,7 @@ btnBackToInput.addEventListener('click', () => showSection(sectionInput));
 // ANALYSIS PIPELINE
 // =====================================================
 
-async function proceedToAnalysis(text) {
+async function proceedToAnalysis(text, fallbackSection = sectionInput) {
   showSection(sectionLoading);
 
   const messages = [
@@ -236,7 +243,7 @@ async function proceedToAnalysis(text) {
   }, 3500);
 
   try {
-    const response = await mockAnalyze(text);
+    const response = await analyzeText(text);
     clearInterval(interval);
 
     if (response.status === 'incomplete') {
@@ -250,9 +257,11 @@ async function proceedToAnalysis(text) {
     }
   } catch (err) {
     clearInterval(interval);
-    console.error(err);
-    alert('Error en el análisis. Intenta de nuevo.');
-    showSection(sectionInput);
+    console.error('Analysis error:', err);
+    showError(
+      `No pudimos conectar con el servidor. ${err.message || '¿Está corriendo el backend?'}`,
+      fallbackSection
+    );
   }
 }
 
@@ -301,7 +310,7 @@ btnSubmitMissing.addEventListener('click', () => {
   });
   if (!allFilled) { alert('Completa todos los campos.'); return; }
   currentText = currentText + ' ' + additions.join(' ');
-  proceedToAnalysis(currentText);
+  proceedToAnalysis(currentText, sectionMissing);
 });
 
 function fieldToPhrase(field, value) {
@@ -324,63 +333,81 @@ function renderExpediente(report) {
   const elapsed = Math.round(report.metadata?.elapsed_seconds || 89);
   const sa      = report.site_analysis;
 
+  // Top analog for hero card
+  const topRanked = report.relative_ranking[0];
+  const topAnalog = topRanked
+    ? report.analogous_projects.find(a => a.citation_id === topRanked.citation_id)
+    : null;
+
   sectionResults.innerHTML = `
     <div class="expediente-wrapper">
+
+      <!-- PDF DOWNLOAD -->
+      <div style="display:flex; justify-content:flex-end; margin-bottom:20px;">
+        <button id="btn-download-pdf" onclick="window.print()" class="btn-secondary px-4 py-2 rounded-xl text-sm flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar PDF
+        </button>
+      </div>
 
       <!-- HEADER -->
       <div class="expediente-header" id="exp-header">
         <div class="expediente-marca">
-          <span>EXPEDIENTE · TIERRA CLARA</span>
+          <span>Expediente · Tierra Clara</span>
           <span>${report.report_id || 'REPORT_2026_06_09_001'}</span>
         </div>
         <h1 class="expediente-titulo">${sa.project_name || 'Análisis del caso'}</h1>
         <div class="expediente-subtitulo">
-          Análisis comparativo · ${sa.municipality ? sa.municipality + ', ' : ''}${sa.state || ''} · ${date} · ${elapsed}s
+          Análisis comparativo · ${sa.municipality ? sa.municipality + ', ' : ''}${sa.state || ''} · ${date} · ${elapsed}s de procesamiento
         </div>
       </div>
 
-      <!-- STATS ROW -->
-      <div class="stats-row" id="exp-stats">
-        <div class="stat-card">
-          <div class="stat-number" data-target="${sa.red_flags.length}">0</div>
-          <div class="stat-label">Banderas<br/>rojas</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number" data-target="${sa.applicable_articles.length}">0</div>
-          <div class="stat-label">Artículos<br/>citados</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number" data-target="${report.analogous_projects.length}">0</div>
-          <div class="stat-label">Casos<br/>históricos</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number" data-target="${elapsed}" data-suffix="s">0</div>
-          <div class="stat-label">Tiempo<br/>total</div>
-        </div>
-      </div>
+      <!-- HERO ROW: 2fr hero + 1fr stats column -->
+      <div class="hero-row">
 
-      <!-- COMPARISON CARD -->
-      <div class="result-card" id="exp-comparison">
-        <span class="result-card-label">Folio 01 · Comparación con precedente</span>
-        <div class="comparison">
-          ${buildComparison(report)}
+        <!-- HERO CARD -->
+        <div class="hero-card" id="exp-hero">
+          <div class="hero-label">Precedente histórico #1</div>
+          <div class="hero-name">${topAnalog ? topAnalog.name : 'Sin precedente'}</div>
+          <div class="hero-badge">${topAnalog ? getStatusReadable(topAnalog.regulatory_status) : '—'}</div>
+          <p class="hero-text">${buildPatternWarning(report)}</p>
+          <a class="hero-cta" href="#exp-comparison" onclick="document.getElementById('exp-comparison').scrollIntoView({behavior:'smooth'}); return false;">
+            ▸ Ver comparación detallada
+          </a>
         </div>
-      </div>
 
-      <!-- PATTERN WARNING CARD -->
-      <div class="result-card result-card--alert" id="exp-pattern">
-        <span class="result-card-label" style="color: var(--color-rojo);">⚠ Patrón compartido detectado</span>
-        <p style="font-family:'Fraunces',serif; font-size:17px; color:var(--color-tinta); line-height:1.55; font-weight:500;">
-          ${buildPatternWarning(report)}
-        </p>
+        <!-- STATS COLUMN -->
+        <div class="stats-col" id="exp-stats">
+          <div class="stat-card">
+            <div class="stat-number" data-target="${sa.red_flags.length}">0</div>
+            <div class="stat-label">Banderas<br/>rojas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-target="${sa.applicable_articles.length}">0</div>
+            <div class="stat-label">Artículos<br/>citados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-target="${report.analogous_projects.length}">0</div>
+            <div class="stat-label">Casos<br/>históricos</div>
+          </div>
+        </div>
+
       </div>
 
       <!-- EXECUTIVE SUMMARY CARD -->
       <div class="result-card" id="exp-summary">
-        <span class="result-card-label">Folio 02 · Resumen ejecutivo</span>
+        <span class="result-card-label">Folio 01 · Resumen ejecutivo</span>
         <p class="summary-text">
           ${report.executive_summary || report.comparative_summary.split('\n')[0]}
         </p>
+      </div>
+
+      <!-- COMPARISON CARD -->
+      <div class="result-card" id="exp-comparison">
+        <span class="result-card-label">Folio 02 · Tu caso vs precedente</span>
+        <div class="comparison">
+          ${buildComparison(report)}
+        </div>
       </div>
 
       <!-- RED FLAGS CARD -->
@@ -454,7 +481,7 @@ function renderExpediente(report) {
         </div>
         ${report.cross_cutting_risks && report.cross_cutting_risks.length > 0 ? `
           <div class="mt-10 pt-8" style="border-top: 1px solid var(--color-border);">
-            <div class="mono text-xs uppercase tracking-widest font-semibold mb-5" style="color: var(--color-sage);">
+            <div style="font-family:'Inter',sans-serif; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.2em; color:var(--color-sage); margin-bottom:20px;">
               Riesgos transversales
             </div>
             <ul class="space-y-4">
@@ -471,9 +498,9 @@ function renderExpediente(report) {
 
       <!-- RECOMENDACIONES GRID -->
       <div id="exp-recommendations" style="opacity:0; margin-bottom:16px;">
-        <span class="result-card-label" style="display:block; margin-bottom:20px;">
+        <div style="font-family:'Inter',sans-serif; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.2em; color:var(--color-sage); margin-bottom:20px;">
           Folio 07 · Acciones recomendadas
-        </span>
+        </div>
         <div class="recommendations-grid">
           ${formatRecommendations(report.recommendations_to_user)}
         </div>
@@ -649,14 +676,18 @@ function formatRecommendations(recommendations) {
 function animateExpediente() {
   const tl = gsap.timeline();
 
-  // Header
+  // 1. Header
   tl.to('#exp-header', { opacity: 1, duration: 0.6, ease: 'power2.out' }, 0);
 
-  // Stat cards — staggered
-  gsap.set('.stat-card', { y: 12 });
-  tl.to('.stat-card', { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out' }, 0.3);
+  // 2. Hero card
+  gsap.set('#exp-hero', { y: 14 });
+  tl.to('#exp-hero', { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' }, 0.2);
 
-  // Count-up
+  // 3. Stat cards — stagger after hero starts
+  gsap.set('.stat-card', { y: 14 });
+  tl.to('.stat-card', { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 0.35);
+
+  // 4. Count-up
   document.querySelectorAll('.stat-number').forEach(el => {
     const target = parseInt(el.dataset.target, 10);
     const suffix = el.dataset.suffix || '';
@@ -665,21 +696,21 @@ function animateExpediente() {
       val: target,
       duration: 1.3,
       ease: 'power2.out',
-      delay: 0.4,
+      delay: 0.45,
       onUpdate: () => { el.textContent = Math.round(obj.val) + suffix; },
     });
   });
 
-  // Result cards cascade
+  // 5. Result cards cascade
   const cards = [
-    '#exp-comparison', '#exp-pattern', '#exp-summary',
-    '#exp-redflags', '#exp-articles', '#exp-analogs',
-    '#exp-comparative', '#exp-recommendations', '#exp-footer',
+    '#exp-summary', '#exp-comparison', '#exp-redflags',
+    '#exp-articles', '#exp-analogs', '#exp-comparative',
+    '#exp-recommendations', '#exp-footer',
   ];
 
   gsap.set(cards, { y: 14 });
   cards.forEach((sel, i) => {
-    tl.to(sel, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 1.2 + i * 0.1);
+    tl.to(sel, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 1.1 + i * 0.1);
   });
 }
 
@@ -687,28 +718,93 @@ function animateExpediente() {
 document.getElementById('btn-new-analysis-header').addEventListener('click', () => location.reload());
 
 // =====================================================
+// REAL API
+// =====================================================
+
+async function transcribeAudio(audioFile) {
+  const formData = new FormData();
+  formData.append('audio', audioFile);
+  const res = await fetch(`${API_BASE}/api/transcribe`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Error desconocido del servidor.' }));
+    throw new Error(err.detail || `Error ${res.status}`);
+  }
+  const data = await res.json();
+  return data.transcription;
+}
+
+async function analyzeText(text) {
+  const res = await fetch(`${API_BASE}/api/analyze`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Error desconocido del servidor.' }));
+    throw new Error(err.detail || `Error ${res.status}`);
+  }
+  return res.json();
+}
+
+function showError(message, fallbackSection) {
+  sectionLoading.innerHTML = `
+    <div style="text-align:center; max-width:440px; margin:0 auto;">
+      <div style="
+        width:52px; height:52px; border-radius:50%;
+        background:var(--color-rojo-bg);
+        display:flex; align-items:center; justify-content:center;
+        margin:0 auto 24px;
+      ">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-rojo)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h2 style="font-family:'Fraunces',serif; font-size:22px; font-weight:600; color:var(--color-tinta); margin-bottom:10px; letter-spacing:-0.01em;">
+        Algo salió mal
+      </h2>
+      <p style="color:var(--color-tinta-soft); font-size:14px; line-height:1.65; margin-bottom:28px;">
+        ${message}
+      </p>
+      <button id="btn-error-retry" class="btn-primary px-8 py-3.5 rounded-xl" style="font-size:14px;">
+        Intentar de nuevo
+      </button>
+    </div>
+  `;
+  document.getElementById('btn-error-retry').addEventListener('click', () => {
+    sectionLoading.innerHTML = _LOADING_HTML_INNER;
+    loadingMessage = document.getElementById('loading-message');
+    showSection(fallbackSection);
+  });
+}
+
+// =====================================================
 // MOCK API
 // =====================================================
 
-async function mockTranscribe(audioFile) {
-  await sleep(1800);
-  return 'Hola, necesito tu ayuda. Una comunidad Maya en Hopelchén, Campeche, me consultó por un parque solar de 180 MW sobre tierras ejidales. La asamblea fue el 15 de marzo, solo asistieron 87 de 320 ejidatarios y aprobaron por mayoría simple. No hay constancia de consulta previa conforme al 169. El contrato es 30 años con prórroga de 30. Me preocupa una cláusula que da uso exclusivo al desarrollador y otra que pone arbitraje en Ciudad de México, renunciando a jurisdicción local. La asamblea de seguimiento es el viernes. ¿Qué deberíamos de verificar y exigir formalmente? Ayúdame, por favor.';
-}
+// async function mockTranscribe(audioFile) {
+//   await sleep(1800);
+//   return 'Hola, necesito tu ayuda. Una comunidad Maya en Hopelchén, Campeche, me consultó por un parque solar de 180 MW sobre tierras ejidales. La asamblea fue el 15 de marzo, solo asistieron 87 de 320 ejidatarios y aprobaron por mayoría simple. No hay constancia de consulta previa conforme al 169. El contrato es 30 años con prórroga de 30. Me preocupa una cláusula que da uso exclusivo al desarrollador y otra que pone arbitraje en Ciudad de México, renunciando a jurisdicción local. La asamblea de seguimiento es el viernes. ¿Qué deberíamos de verificar y exigir formalmente? Ayúdame, por favor.';
+// }
 
-async function mockAnalyze(text) {
-  await sleep(2500);
-  const hasState = /campeche|yucat[aá]n|quintana\s*roo/i.test(text);
-  if (!hasState) return { status: 'incomplete', missing_fields: ['state'], report: null };
-  return { status: 'complete', missing_fields: [], report: MOCK_REPORT };
-}
+// async function mockAnalyze(text) {
+//   await sleep(2500);
+//   const hasState = /campeche|yucat[aá]n|quintana\s*roo/i.test(text);
+//   if (!hasState) return { status: 'incomplete', missing_fields: ['state'], report: null };
+//   return { status: 'complete', missing_fields: [], report: MOCK_REPORT };
+// }
 
-function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+// function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 // =====================================================
-// MOCK REPORT
+// MOCK REPORT — comentado, úsalo para debugging local
 // =====================================================
 
-const MOCK_REPORT = {
+/* const MOCK_REPORT = {
   report_id: 'REPORT_2026_06_09_001',
   executive_summary: 'El proyecto presenta riesgos legales graves alineados con precedentes recientes: omisión de consulta previa libre e informada, asamblea ejidal con quórum cuestionable y cláusulas contractuales que limitan derechos de la comunidad. Casos como Cansahcab (geocomunes:gc_036) demuestran que estos patrones pueden detenerse por la vía administrativa antes de la construcción.',
   site_analysis: {
@@ -759,6 +855,6 @@ const MOCK_REPORT = {
   ],
   recommendations_to_user: '1. Verificar inmediatamente si el desarrollador cuenta con permiso CRE: sin este, el proyecto no puede operar aunque la MIA sea aprobada. Casos como La Esperanza (geocomunes:gc_010) y La Pimienta (geocomunes:gc_011) llevan años bloqueados por esto.\n2. Solicitar al desarrollador el número de expediente de la MIA ante SEMARNAT y exigir que incluya análisis exhaustivo sobre Reserva Los Petenes.\n3. Solicitar la Evaluación de Impacto Social (EIS) y la fecha de su presentación: si no fue presentada 90 días antes de las negociaciones con el ejido, viola el Art. 86 del Reglamento de la LIE.\n4. Impugnar la validez de la asamblea ejidal con asistencia 87/320: la Ley Agraria exige mayoría calificada para actos de afectación de tierras ejidales de larga duración.\n5. Documentar formalmente ante SENER la ausencia de consulta previa libre e informada conforme al Convenio 169 OIT y exigir el inicio del proceso con información en lengua maya.\n6. Asesorar a la comunidad sobre los riesgos de la cláusula de arbitraje en CDMX: limita acceso a justicia local. Documentar formalmente la oposición en el protocolo del ejido.\n7. Acompañar a la comunidad en la asamblea del viernes con un acta legal que documente las irregularidades del proceso, para uso en eventual amparo (siguiendo precedente del amparo IV-171/2019 de Yucatán Solar geocomunes:gc_015).',
   metadata: { site_id: 'demo', num_analogous_retrieved: 5, comparative_reasoning_succeeded: true, elapsed_seconds: 89.2 },
-};
+}; */
 
-console.log('Tierra Clara — Chat loaded. Mock mode active.');
+console.log('Tierra Clara — Chat loaded.');
