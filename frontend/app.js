@@ -514,10 +514,70 @@ function renderExpediente(report) {
         </button>
       </div>
 
+      <!-- EXPLORE SECTION -->
+      <div id="exp-explore" style="margin-top:48px; opacity:0;">
+        <div class="result-card" style="opacity:1; border-top:3px solid var(--color-selva);">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+            <div>
+              <span class="result-card-label" style="margin-bottom:6px;">Herramienta · Explorar la base de datos</span>
+              <h2 class="serif" style="font-size:20px; font-weight:600; color:var(--color-tinta); letter-spacing:-0.015em;">
+                Explorar la base de datos
+              </h2>
+            </div>
+            <span class="mono" style="font-size:10.5px; color:var(--color-sage-light); white-space:nowrap;">
+              MongoDB MCP Server · read-only
+            </span>
+          </div>
+
+          <!-- INPUT STATE -->
+          <div id="explore-input-state">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <input type="text" id="explore-question" class="input-field rounded-xl px-4 py-3"
+                style="flex:1; font-size:14px;"
+                placeholder="¿Cuántos proyectos eólicos hay en el estado de Yucatán?" />
+              <button id="explore-btn-ask" class="btn-primary px-6 py-3 rounded-xl"
+                style="white-space:nowrap; font-size:14px;">
+                Preguntar
+              </button>
+            </div>
+          </div>
+
+          <!-- LOADING STATE -->
+          <div id="explore-loading-state" class="hidden">
+            <div style="display:flex; align-items:center; gap:12px; padding:12px 0;">
+              <span class="pulse-dot" style="width:10px; height:10px; border-radius:50%; background:var(--color-sage); flex-shrink:0; display:inline-block;"></span>
+              <span id="explore-loading-msg" style="font-size:13px; color:var(--color-sage);">
+                Conectando al MongoDB MCP Server...
+              </span>
+            </div>
+          </div>
+
+          <!-- RESULT STATE -->
+          <div id="explore-result-state" class="hidden">
+            <div style="background:var(--color-fondo); border-radius:12px; padding:20px 24px; margin-bottom:24px;">
+              <div style="font-family:'Inter',sans-serif; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-sage); margin-bottom:14px;">
+                Lo que hizo el agente
+              </div>
+              <div id="explore-tool-calls-list"></div>
+            </div>
+            <div style="font-family:'Inter',sans-serif; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-sage); margin-bottom:14px;">
+              Respuesta
+            </div>
+            <div id="explore-answer-text" class="serif"
+              style="font-size:22px; line-height:1.5; color:var(--color-tinta); letter-spacing:-0.01em; margin-bottom:28px;">
+            </div>
+            <button id="explore-btn-reset" class="btn-secondary px-6 py-3 rounded-xl" style="font-size:14px;">
+              Preguntar otra vez
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
   `;
 
   document.getElementById('btn-new-analysis').addEventListener('click', () => location.reload());
+  setupExploreSection();
 }
 
 // =====================================================
@@ -705,7 +765,7 @@ function animateExpediente() {
   const cards = [
     '#exp-summary', '#exp-comparison', '#exp-redflags',
     '#exp-articles', '#exp-analogs', '#exp-comparative',
-    '#exp-recommendations', '#exp-footer',
+    '#exp-recommendations', '#exp-footer', '#exp-explore',
   ];
 
   gsap.set(cards, { y: 14 });
@@ -718,8 +778,104 @@ function animateExpediente() {
 document.getElementById('btn-new-analysis-header').addEventListener('click', () => location.reload());
 
 // =====================================================
+// EXPLORE DATABASE — MongoDB MCP Server
+// =====================================================
+
+const EXPLORE_LOADING_MESSAGES = [
+  'Conectando al MongoDB MCP Server...',
+  'El agente está analizando tu pregunta...',
+  'Consultando la base de datos...',
+  'Preparando la respuesta...',
+];
+
+function setupExploreSection() {
+  const inputState    = document.getElementById('explore-input-state');
+  const loadingState  = document.getElementById('explore-loading-state');
+  const resultState   = document.getElementById('explore-result-state');
+  const questionInput = document.getElementById('explore-question');
+  const btnAsk        = document.getElementById('explore-btn-ask');
+  const loadingMsg    = document.getElementById('explore-loading-msg');
+  const toolCallsList = document.getElementById('explore-tool-calls-list');
+  const answerText    = document.getElementById('explore-answer-text');
+  const btnReset      = document.getElementById('explore-btn-reset');
+
+  let loadingInterval = null;
+
+  function showExploreState(state) {
+    [inputState, loadingState, resultState].forEach(el => el.classList.add('hidden'));
+    document.getElementById(`explore-${state}-state`).classList.remove('hidden');
+  }
+
+  async function runExplore() {
+    const question = questionInput.value.trim();
+    if (!question) { questionInput.focus(); return; }
+
+    showExploreState('loading');
+    btnAsk.disabled = true;
+
+    let msgIdx = 0;
+    loadingMsg.textContent = EXPLORE_LOADING_MESSAGES[0];
+    loadingInterval = setInterval(() => {
+      msgIdx = (msgIdx + 1) % EXPLORE_LOADING_MESSAGES.length;
+      loadingMsg.textContent = EXPLORE_LOADING_MESSAGES[msgIdx];
+    }, 3500);
+
+    try {
+      const data = await exploreDatabase(question);
+      clearInterval(loadingInterval);
+
+      toolCallsList.innerHTML = data.tool_calls.length === 0
+        ? '<div class="explore-tool-call-item" style="color:var(--color-sage-light);">Sin llamadas a herramientas registradas.</div>'
+        : data.tool_calls.map(tc => `
+            <div class="explore-tool-call-item">
+              <div>▸ <span class="explore-tool-name">${tc.tool}</span></div>
+              <div class="explore-tool-args">${JSON.stringify(tc.args)}</div>
+            </div>
+          `).join('');
+
+      answerText.textContent = data.answer || 'Sin respuesta del agente.';
+      showExploreState('result');
+    } catch (err) {
+      clearInterval(loadingInterval);
+      toolCallsList.innerHTML = '';
+      answerText.textContent = `Error: ${err.message}`;
+      showExploreState('result');
+    } finally {
+      btnAsk.disabled = false;
+    }
+  }
+
+  btnAsk.addEventListener('click', runExplore);
+
+  questionInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') runExplore();
+  });
+
+  btnReset.addEventListener('click', () => {
+    questionInput.value = '';
+    toolCallsList.innerHTML = '';
+    answerText.textContent = '';
+    showExploreState('input');
+    questionInput.focus();
+  });
+}
+
+// =====================================================
 // REAL API
 // =====================================================
+
+async function exploreDatabase(question) {
+  const res = await fetch(`${API_BASE}/api/explore`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Error desconocido del servidor.' }));
+    throw new Error(err.detail || `Error ${res.status}`);
+  }
+  return res.json();
+}
 
 async function transcribeAudio(audioFile) {
   const formData = new FormData();

@@ -677,13 +677,30 @@
     }
 
     /* ============================================
+       DB EXPLORE SECTION
+       ============================================ */
+
+    .explore-tool-call-item {
+      font-family: 'DM Mono', monospace;
+      font-size: 11.5px;
+      color: var(--color-sage);
+      padding: 9px 0;
+      border-top: 1px solid var(--color-border);
+      line-height: 1.55;
+    }
+    .explore-tool-call-item:first-child { border-top: none; padding-top: 0; }
+    .explore-tool-name { color: var(--color-selva-dark); font-weight: 500; }
+    .explore-tool-args { color: var(--color-sage-light); font-size: 10.5px; margin-top: 3px; }
+
+    /* ============================================
        PRINT STYLES
        ============================================ */
     @media print {
       .app-header,
       #btn-download-pdf,
       #header-back,
-      #btn-new-analysis { display: none !important; }
+      #btn-new-analysis,
+      #exp-explore { display: none !important; }
 
       body { background: white; }
       main { padding: 0; }

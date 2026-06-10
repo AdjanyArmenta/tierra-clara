@@ -3,30 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tierra Clara — Claridad legal para defensa territorial</title>
+  <title>Tierra Clara</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script type='text/javascript' src='https://prod-chat-kimi.tos-cn-beijing.volces.com/f_UIYwN24aF8bCcVQudU-e09p58SiMYx4AZcm94G1p51qQYO5KlTGmKbTlrA6YJTaMKQnIbL4b6ENyH_gZlAz2efYvtzshjg4wVHwvffq_8i-GAfNZ1r4rHc3NaAfZ5dJo6SfwegAiGH0UYy4mS7xNz1mQ9_DqkJMTlZkncnN4EMFVzWvC_3H2UlhkQPi1vPyGlg5iP_sWoPZ-W8tpCcDg8_9GD4QZliO1CZhSNqFwpXgz24FgcozfmXO2njPOb8zxBN8veelyOxPEi6yn1KkUl8zF0hmvdyfCrDdUw8uyRkeh4JYrwECx80YCSniw92Lpfo1q8e2kRYkh9qWpYFNsh0HnAO6DDAJ_yiauBEEkJD7gvSLluYuVLAJojaVYgmhooqAhXfnQO02a-sBKoytqF0NuSHc43U8PvZglCDmCHU76Pm0-cy1n7pb5g7wMkMPQzqy81joCZYpNMMoz6COgahPG18swfy72ZMGUIM_z7Cp4MD2zKZrzT8bMG4fK-EwTskrn3SkYTEN55QdKkUdTMKq9pnh2CRRLYe10n38sK3iTd1BjPkTip5n2aS0ROTz2llUIR0zbOo12YuksGsxcvuG6f0B-VB0IeQtw1lrkGbDmbX35tiBumQ7sqljrwbsvbtdZ8Nsu-CR8eaO3P6O7tfToxmlwTJRTBJDe6UKVRmUEO_JMhWfgfQI2oK1yJD0yrVUtsfSmbIDBAAGvtrUx-uUwlT23zO60otu3wnN8el_aXuVCzMPkXeH9ZLLRgmd3RA9-pItabQmY6iVvRF3V_ig2G5PwdpEJQy0AdI7Khc5wnf8RZFQ_Dg3f7ihW8vKPy7Vn_rfPfopFReYi5oAuBIReysvjuLbyOL-ssDY2u4NFYjho10sTo8g-JiKjz6HSW99ckJX4ehDO17BvCcM4v8Hp7JUS9_dLk7yccwufd_EljXTd6GvHUw1l2uZ59YsiliE3ma-YgIctijK8wdSOFwqoDtYqYVXGKLvjrHXmTCdnGbSWtaD0-P1wGC0Cgv4eRkdcIL-Fq1e-_aJlVot0jkJKHDt8sD2w4wIcPkZoU9Jg'></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --color-tierra: #8B5A3C;
-      --color-tierra-light: #A67B5B;
-      --color-selva: #4A6741;
-      --color-selva-dark: #3A5235;
-      --color-selva-light: #5A7D51;
-      --color-piedra: #F5EDE1;
-      --color-papel: #FAF6EF;
-      --color-papel-dark: #ECE0CB;
-      --color-tinta: #2C2416;
-      --color-tinta-light: #4A3F2E;
-      --color-acento: #C75B3A;
-      --color-acento-light: #D97B5E;
+      --piedra: #F5EDE1;
+      --papel: #FAF6EF;
+      --tinta: #2C2416;
+      --tinta-sutil: #6B5E4F;
+      --selva: #4A6741;
+      --selva-suave: #6B8A62;
+      --tierra: #8B5A3C;
+      --tierra-suave: #A67B5B;
+      --ceniza: #E0D5C5;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,576 +31,419 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--color-piedra);
-      color: var(--color-tinta);
+      background-color: var(--piedra);
+      color: var(--tinta);
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .font-display { font-family: 'Fraunces', serif; }
 
-    /* === NAV === */
+    ::selection {
+      background: var(--selva);
+      color: var(--papel);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--piedra); }
+    ::-webkit-scrollbar-thumb { background: var(--ceniza); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--tierra-suave); }
+
+    /* ── NAV ── */
     .nav {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
-      padding: 20px 40px;
+      padding: 28px 40px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: background 0.4s ease, box-shadow 0.4s ease;
-    }
-    .nav.scrolled {
-      background: rgba(250, 246, 239, 0.95);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 2px 20px rgba(44, 36, 22, 0.08);
+      mix-blend-mode: difference;
     }
     .nav-logo {
       font-family: 'Fraunces', serif;
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--color-selva);
-      letter-spacing: -0.02em;
-    }
-    .nav-links {
-      display: flex;
-      gap: 32px;
-      align-items: center;
-    }
-    .nav-links a {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 500;
-      color: var(--color-tinta-light);
+      color: #fff;
+      letter-spacing: 0.04em;
       text-decoration: none;
-      transition: color 0.2s;
     }
-    .nav-links a:hover { color: var(--color-selva); }
     .nav-cta {
-      background: var(--color-selva);
-      color: white;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 10px 24px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
+      font-size: 13px;
+      font-weight: 500;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding-bottom: 2px;
+      transition: border-color 0.3s ease;
     }
     .nav-cta:hover {
-      background: var(--color-selva-dark);
-      transform: translateY(-1px);
+      border-color: rgba(255,255,255,0.8);
     }
 
-    /* === HERO === */
-    .hero-section {
+    /* ── HERO WITH TURBINE ── */
+    .hero {
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      padding: 120px 32px 80px;
       position: relative;
-      padding: 120px 24px 80px;
       overflow: hidden;
     }
 
-    /* Subtle animated background pattern */
-    .hero-bg {
+    /* Turbine container */
+    .turbine-container {
       position: absolute;
-      inset: 0;
-      opacity: 0.04;
-      background-image: 
-        radial-gradient(circle at 20% 50%, var(--color-selva) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, var(--color-tierra) 0%, transparent 40%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 500px;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.12;
     }
 
+    .turbine-container svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Turbine parts */
+    .turbine-tower {
+      stroke: var(--tierra);
+      stroke-width: 2;
+      fill: none;
+      opacity: 0.6;
+    }
+
+    .turbine-nacelle {
+      fill: var(--selva);
+      opacity: 0.4;
+    }
+
+    .turbine-hub {
+      fill: var(--tinta);
+      opacity: 0.5;
+    }
+
+    .turbine-blade {
+      fill: var(--selva);
+      opacity: 0.25;
+      stroke: var(--selva);
+      stroke-width: 0.5;
+    }
+
+    /* Hero content above turbine */
     .hero-content {
-      max-width: 900px;
-      text-align: center;
       position: relative;
       z-index: 10;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(74, 103, 65, 0.08);
-      border: 1px solid rgba(74, 103, 65, 0.15);
-      padding: 8px 20px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--color-selva);
-      margin-bottom: 32px;
-      letter-spacing: 0.02em;
-    }
-    .hero-badge::before {
-      content: "";
-      width: 8px; height: 8px;
-      background: var(--color-selva);
-      border-radius: 50%;
-      animation: pulse 2s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
+      max-width: 720px;
     }
 
     .hero-title {
       font-family: 'Fraunces', serif;
-      font-size: clamp(48px, 7vw, 88px);
-      font-weight: 700;
+      font-size: clamp(52px, 9vw, 120px);
+      font-weight: 300;
       line-height: 0.95;
-      letter-spacing: -0.03em;
-      color: var(--color-tinta);
-      margin-bottom: 24px;
-    }
-    .hero-title span {
-      color: var(--color-selva);
-      position: relative;
-    }
-    .hero-title span::after {
-      content: "";
-      position: absolute;
-      bottom: 4px; left: 0; right: 0;
-      height: 8px;
-      background: rgba(74, 103, 65, 0.15);
-      z-index: -1;
-      border-radius: 2px;
-    }
-
-    .hero-subtitle {
-      font-size: clamp(18px, 2vw, 22px);
-      line-height: 1.6;
-      color: var(--color-tinta-light);
-      max-width: 640px;
-      margin: 0 auto 40px;
-      font-weight: 400;
-    }
-
-    .hero-cta-group {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      flex-wrap: wrap;
+      letter-spacing: -0.04em;
+      color: var(--tinta);
       margin-bottom: 48px;
     }
-    .btn-primary {
-      background: var(--color-selva);
-      color: white;
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      padding: 16px 40px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 16px rgba(74, 103, 65, 0.3);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-primary:hover {
-      background: var(--color-selva-dark);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(74, 103, 65, 0.4);
-    }
-    .btn-secondary {
-      background: transparent;
-      color: var(--color-tinta);
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      font-weight: 500;
-      padding: 16px 32px;
-      border-radius: 999px;
-      border: 1.5px solid var(--color-papel-dark);
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-secondary:hover {
-      border-color: var(--color-tierra);
-      color: var(--color-tierra);
+    .hero-title .accent {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--selva);
     }
 
-    .hero-stats {
-      display: flex;
-      justify-content: center;
-      gap: 48px;
-      flex-wrap: wrap;
-    }
-    .hero-stat {
-      text-align: center;
-    }
-    .hero-stat-number {
+    .hero-tagline {
       font-family: 'Fraunces', serif;
-      font-size: 32px;
-      font-weight: 700;
-      color: var(--color-selva);
-      line-height: 1;
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--tinta-sutil);
+      max-width: 520px;
+      margin: 0 auto 56px;
     }
-    .hero-stat-label {
-      font-size: 13px;
-      color: var(--color-tierra);
-      margin-top: 6px;
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
       font-weight: 500;
-      text-transform: uppercase;
       letter-spacing: 0.08em;
-    }
-
-    /* === PROBLEM SECTION === */
-    .section {
-      padding: 100px 24px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    .section-header {
-      text-align: center;
-      max-width: 700px;
-      margin: 0 auto 64px;
-    }
-    .section-label {
-      font-size: 13px;
-      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--color-tierra);
-      margin-bottom: 16px;
-    }
-    .section-title {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(32px, 4vw, 48px);
-      font-weight: 600;
-      line-height: 1.1;
-      color: var(--color-tinta);
-      margin-bottom: 20px;
-    }
-    .section-desc {
-      font-size: 18px;
-      line-height: 1.6;
-      color: var(--color-tinta-light);
-    }
-
-    /* Problem cards */
-    .problem-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
-    }
-    .problem-card {
-      background: var(--color-papel);
-      border: 1px solid var(--color-papel-dark);
-      border-radius: 12px;
-      padding: 32px;
-      transition: all 0.3s ease;
-    }
-    .problem-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 32px rgba(44, 36, 22, 0.08);
-      border-color: var(--color-tierra-light);
-    }
-    .problem-icon {
-      width: 48px; height: 48px;
-      background: rgba(139, 90, 60, 0.08);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-      font-size: 22px;
-    }
-    .problem-card h3 {
-      font-family: 'Fraunces', serif;
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--color-tinta);
-      margin-bottom: 10px;
-    }
-    .problem-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      color: var(--color-tinta-light);
-    }
-
-    /* === HOW IT WORKS === */
-    .how-section {
-      background: linear-gradient(180deg, var(--color-piedra) 0%, rgba(74,103,65,0.04) 100%);
-    }
-    .steps {
-      display: flex;
-      flex-direction: column;
-      gap: 40px;
-      max-width: 800px;
-      margin: 0 auto;
-    }
-    .step {
-      display: flex;
-      gap: 28px;
-      align-items: flex-start;
-    }
-    .step-number {
-      flex-shrink: 0;
-      width: 56px; height: 56px;
-      background: var(--color-selva);
-      color: white;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Fraunces', serif;
-      font-size: 24px;
-      font-weight: 700;
-    }
-    .step-content h3 {
-      font-family: 'Fraunces', serif;
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--color-tinta);
-      margin-bottom: 8px;
-    }
-    .step-content p {
-      font-size: 16px;
-      line-height: 1.6;
-      color: var(--color-tinta-light);
-    }
-
-    /* === DEMO / PREVIEW === */
-    .demo-section {
-      background: var(--color-tinta);
-      color: var(--color-papel);
-      padding: 100px 24px;
-    }
-    .demo-section .section-title { color: var(--color-papel); }
-    .demo-section .section-desc { color: rgba(250, 246, 239, 0.7); }
-    .demo-section .section-label { color: var(--color-tierra-light); }
-
-    .demo-container {
-      max-width: 1000px;
-      margin: 0 auto;
-      background: rgba(250, 246, 239, 0.03);
-      border: 1px solid rgba(250, 246, 239, 0.1);
-      border-radius: 16px;
-      padding: 40px;
+      color: var(--selva);
+      text-decoration: none;
+      border: 1px solid var(--selva);
+      padding: 16px 36px;
+      border-radius: 999px;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
       overflow: hidden;
     }
-    .demo-chat {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .hero-cta::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--selva);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: -1;
     }
-    .demo-message {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      animation: fadeInUp 0.6s ease forwards;
-      opacity: 0;
+    .hero-cta:hover {
+      color: var(--papel);
+      border-color: var(--selva);
     }
-    .demo-message.user { justify-content: flex-end; }
-    .demo-avatar {
-      width: 36px; height: 36px;
-      border-radius: 10px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 700;
+    .hero-cta:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
     }
-    .demo-avatar.bot {
-      background: var(--color-selva);
-      color: white;
+    .hero-cta svg {
+      transition: transform 0.3s ease;
     }
-    .demo-avatar.user {
-      background: var(--color-tierra);
-      color: white;
-    }
-    .demo-bubble {
-      max-width: 70%;
-      padding: 14px 18px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .demo-bubble.bot {
-      background: rgba(250, 246, 239, 0.08);
-      color: var(--color-papel);
-      border: 1px solid rgba(250, 246, 239, 0.1);
-    }
-    .demo-bubble.user {
-      background: var(--color-selva);
-      color: white;
-    }
-    .demo-bubble .highlight {
-      color: var(--color-acento-light);
-      font-weight: 600;
-    }
-    .demo-bubble .tag {
-      display: inline-block;
-      background: rgba(199, 91, 58, 0.2);
-      color: var(--color-acento-light);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-right: 4px;
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* === DATA SOURCES === */
-    .sources-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    .source-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 20px;
-      background: var(--color-papel);
-      border: 1px solid var(--color-papel-dark);
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--color-tinta);
-      transition: all 0.2s;
-    }
-    .source-item:hover {
-      border-color: var(--color-selva);
+    .hero-cta:hover svg {
       transform: translateX(4px);
     }
-    .source-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--color-selva);
-      flex-shrink: 0;
-    }
 
-    /* === TESTIMONIAL === */
-    .testimonial-section {
-      background: linear-gradient(135deg, var(--color-piedra) 0%, rgba(139,90,60,0.06) 100%);
-    }
-    .testimonial-card {
-      max-width: 700px;
+    /* ── DIVIDER ── */
+    .divider {
+      width: 100%;
+      max-width: 800px;
       margin: 0 auto;
-      background: var(--color-papel);
-      border: 1px solid var(--color-papel-dark);
-      border-radius: 16px;
-      padding: 48px;
-      text-align: center;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--ceniza), transparent);
       position: relative;
     }
-    .testimonial-card::before {
-      content: """;
-      font-family: 'Fraunces', serif;
-      font-size: 80px;
-      color: var(--color-tierra);
-      opacity: 0.15;
+    .divider::after {
+      content: "◆";
       position: absolute;
-      top: 20px; left: 32px;
-      line-height: 1;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--ceniza);
+      font-size: 10px;
+      background: var(--piedra);
+      padding: 0 16px;
     }
-    .testimonial-text {
+
+    /* ── SECTIONS ── */
+    .section {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 120px 32px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--tierra);
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(28px, 3.5vw, 42px);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--tinta);
+      margin-bottom: 48px;
+    }
+
+    /* ── BIG NUMBER ── */
+    .big-number {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(80px, 14vw, 180px);
+      font-weight: 300;
+      line-height: 0.85;
+      color: var(--selva);
+      opacity: 0.18;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+
+    .big-number-caption {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--tinta);
+      max-width: 480px;
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    .feature {
+      position: relative;
+      padding-left: 40px;
+    }
+    .feature::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 8px;
+      width: 20px; height: 1px;
+      background: var(--tierra);
+      opacity: 0.4;
+    }
+
+    .feature-number {
+      font-family: 'Fraunces', serif;
+      font-size: 48px;
+      font-weight: 300;
+      color: var(--selva);
+      opacity: 0.25;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .feature-title {
       font-family: 'Fraunces', serif;
       font-size: 22px;
       font-weight: 500;
-      line-height: 1.5;
-      color: var(--color-tinta);
-      margin-bottom: 28px;
-      font-style: italic;
-    }
-    .testimonial-author {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--color-tinta);
-    }
-    .testimonial-role {
-      font-size: 14px;
-      color: var(--color-tierra);
-      margin-top: 4px;
+      color: var(--tinta);
+      line-height: 1.3;
+      margin-bottom: 12px;
     }
 
-    /* === CTA SECTION === */
-    .cta-section {
-      background: var(--color-selva);
-      padding: 100px 24px;
-      text-align: center;
-    }
-    .cta-title {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(32px, 4vw, 48px);
-      font-weight: 600;
-      color: white;
-      margin-bottom: 16px;
-    }
-    .cta-desc {
-      font-size: 18px;
-      color: rgba(255,255,255,0.8);
-      max-width: 560px;
-      margin: 0 auto 36px;
-      line-height: 1.6;
-    }
-    .btn-cta {
-      background: white;
-      color: var(--color-selva);
-      font-family: 'Inter', sans-serif;
+    .feature-desc {
       font-size: 16px;
-      font-weight: 600;
-      padding: 16px 40px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      line-height: 1.7;
+      color: var(--tinta-sutil);
+      max-width: 520px;
     }
 
-    /* === FOOTER === */
-    .footer {
-      padding: 48px 24px;
-      text-align: center;
-      border-top: 1px solid var(--color-papel-dark);
+    .feature-highlight {
+      display: inline-block;
+      background: rgba(74, 103, 65, 0.08);
+      color: var(--selva);
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 12px;
     }
-    .footer-text {
-      font-size: 13px;
-      color: var(--color-tierra);
+
+    /* ── QUOTE ── */
+    .quote-section {
+      background: var(--tinta);
+      color: var(--papel);
+      padding: 140px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .quote-section::before {
+      content: """;
+      font-family: 'Fraunces', serif;
+      font-size: 300px;
+      font-weight: 300;
+      color: rgba(250, 246, 239, 0.03);
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .quote-text {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.5;
+      max-width: 680px;
+      margin: 0 auto 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .quote-author {
+      font-size: 14px;
+      font-weight: 500;
       letter-spacing: 0.1em;
       text-transform: uppercase;
+      color: var(--tierra-suave);
+      margin-bottom: 4px;
+    }
+    .quote-role {
+      font-size: 13px;
+      color: rgba(250, 246, 239, 0.5);
+      font-style: italic;
     }
 
-    /* === SCROLL REVEAL === */
+    /* ── FOOTER ── */
+    .footer {
+      padding: 80px 32px 60px;
+      text-align: center;
+    }
+
+    .footer-inspiration {
+      font-size: 13px;
+      color: var(--tinta-sutil);
+      line-height: 1.8;
+      max-width: 480px;
+      margin: 0 auto 32px;
+    }
+    .footer-inspiration em {
+      font-style: italic;
+      color: var(--tierra);
+    }
+
+    .footer-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--ceniza);
+      margin: 0 auto 24px;
+    }
+
+    .footer-name {
+      font-family: 'Fraunces', serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--tinta);
+      letter-spacing: 0.02em;
+    }
+    .footer-year {
+      font-size: 12px;
+      color: var(--tinta-sutil);
+      margin-top: 4px;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── REVEAL ── */
     .reveal {
       opacity: 0;
-      transform: translateY(30px);
-      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
+      transform: translateY(40px);
     }
 
-    /* === RESPONSIVE === */
-    @media (max-width: 768px) {
-      .nav-links { display: none; }
-      .hero-stats { gap: 24px; }
-      .step { flex-direction: column; gap: 16px; }
-      .demo-bubble { max-width: 85%; }
-      .testimonial-card { padding: 32px 24px; }
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .nav { padding: 20px 24px; }
+      .section { padding: 80px 24px; }
+      .feature { padding-left: 28px; }
+      .quote-section { padding: 100px 24px; }
+      .turbine-container {
+        width: 320px;
+        height: 320px;
+        opacity: 0.08;
+      }
     }
   </style>
 <base target="_blank">
@@ -612,281 +451,223 @@
 <body>
 
   <!-- NAV -->
-  <nav class="nav" id="nav">
-    <div class="nav-logo">Tierra Clara</div>
-    <div class="nav-links">
-      <a href="#problema">El problema</a>
-      <a href="#como-funciona">Cómo funciona</a>
-      <a href="#fuentes">Fuentes</a>
-      <a href="chat.html" class="nav-cta">Usar el agente</a>
-    </div>
+  <nav class="nav">
+    <a href="#" class="nav-logo">Tierra Clara</a>
+    <a href="chat.html" class="nav-cta">Usar el agente</a>
   </nav>
 
   <!-- HERO -->
-  <section class="hero-section" id="inicio">
-    <div class="hero-bg"></div>
+  <section class="hero" id="inicio">
+
+    <!-- WIND TURBINE -->
+    <div class="turbine-container">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <!-- Tower -->
+        <line class="turbine-tower" x1="200" y1="200" x2="200" y2="380" />
+        <!-- Nacelle (housing) -->
+        <ellipse class="turbine-nacelle" cx="200" cy="200" rx="18" ry="10" />
+        <!-- Hub -->
+        <circle class="turbine-hub" cx="200" cy="200" r="6" />
+        <!-- Blades group - will rotate -->
+        <g id="turbine-blades" transform="translate(200, 200)">
+          <!-- Blade 1 -->
+          <path class="turbine-blade" d="M 0,-6 Q 8,-60 4,-110 Q 0,-115 -4,-110 Q -8,-60 0,-6 Z" />
+          <!-- Blade 2 -->
+          <path class="turbine-blade" d="M 0,-6 Q 8,-60 4,-110 Q 0,-115 -4,-110 Q -8,-60 0,-6 Z" transform="rotate(120)" />
+          <!-- Blade 3 -->
+          <path class="turbine-blade" d="M 0,-6 Q 8,-60 4,-110 Q 0,-115 -4,-110 Q -8,-60 0,-6 Z" transform="rotate(240)" />
+        </g>
+      </svg>
+    </div>
+
     <div class="hero-content">
-      <div class="hero-badge">Herramienta para acompañantes técnicos</div>
-      <h1 class="hero-title">
-        Claridad legal para<br><span>defensa territorial</span>
+      <h1 class="hero-title reveal">
+        Tierra<br><span class="accent">Clara</span>
       </h1>
-      <p class="hero-subtitle">
-        Un agente de inteligencia artificial que integra datos públicos de SENER, CRE, CONABIO y regulación vigente para que abogados, ONGs y académicos evalúen proyectos renovables que llegan a ejidos y comunidades de Yucatán y Campeche.
+      <p class="hero-tagline reveal">
+        Una herramienta para acompañar a comunidades<br>
+        que reciben propuestas de proyectos<br>
+        energéticos en la península de Yucatán.
       </p>
-      <div class="hero-cta-group">
-        <a href="chat.html" class="btn-primary">
-          Usar el agente
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
-        <a href="#como-funciona" class="btn-secondary">
-          Ver cómo funciona
-        </a>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat">
-          <div class="hero-stat-number">30%</div>
-          <div class="hero-stat-label">de proyectos sobre tierras ejidales</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-number">30+</div>
-          <div class="hero-stat-label">años de arriendo típico</div>
-        </div>
-        <div class="hero-stat">
-          <div class="hero-stat-number">90</div>
-          <div class="hero-stat-label">días mínimos para EIS</div>
-        </div>
-      </div>
+      <a href="chat.html" class="hero-cta reveal">
+        Comencemos
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
     </div>
   </section>
 
-  <!-- PROBLEM -->
-  <section class="section" id="problema">
-    <div class="section-header reveal">
-      <div class="section-label">El contexto</div>
-      <h2 class="section-title">La asimetría informativa es brutal</h2>
-      <p class="section-desc">
-        En la Península de Yucatán está concentrada la mayor expansión de proyectos renovables de México. Los desarrolladores llegan con consultorías pagadas y abogados; las comunidades y quienes las acompañan no tienen acceso integrado a la información pública que necesitan para negociar en igualdad de condiciones.
-      </p>
-    </div>
-    <div class="problem-grid">
-      <div class="problem-card reveal">
-        <div class="problem-icon">⚖️</div>
-        <h3>Contratos de 30+ años</h3>
-        <p>Arriendos ejidales con cláusulas de prórroga que comprometen generaciones. Sin análisis legal previo, las asambleas firman sin entender las implicaciones a largo plazo.</p>
-      </div>
-      <div class="problem-card reveal">
-        <div class="problem-icon">📋</div>
-        <h3>Permisos dispersos</h3>
-        <p>MIA ante SEMARNAT, permisos de la CRE, dictámenes de SENER, registros agrarios. Cada fuente en un portal diferente, con formatos distintos y sin alertas cruzadas.</p>
-      </div>
-      <div class="problem-card reveal">
-        <div class="problem-icon">🗣️</div>
-        <h3>Consulta previa incompleta</h3>
-        <p>La información técnica llega filtrada por intereses del desarrollador. Los acompañantes técnicos no pueden acceder a los estudios de impacto social en tiempo real.</p>
-      </div>
-      <div class="problem-card reveal">
-        <div class="problem-icon">🌿</div>
-        <h3>Impacto ambiental oculto</h3>
-        <p>Deforestación, afectación a cenotes sagrados, cambio de uso de suelo. Los datos de CONABIO y SEMARNAT no se cruzan automáticamente con los proyectos en trámite.</p>
-      </div>
-      <div class="problem-card reveal">
-        <div class="problem-icon">📊</div>
-        <h3>Casos análogos invisibles</h3>
-        <p>Cansahcab negado por SEMARNAT. Yucatán Solar suspendido por amparo. Ticul A denunciado ante CIDH. Cada caso aislado, sin sistema de alerta para comunidades en riesgo similar.</p>
-      </div>
-      <div class="problem-card reveal">
-        <div class="problem-icon">🤝</div>
-        <h3>Asambleas sin respaldo</h3>
-        <p>87 de 320 ejidatarios en una asamblea decisoria. La Ley Agraria art. 45 exige quórum, pero sin acceso a datos integrados es imposible verificar la legitimidad de las decisiones.</p>
-      </div>
-    </div>
-  </section>
+  <!-- DIVIDER -->
+  <div class="divider reveal"></div>
 
-  <!-- HOW IT WORKS -->
-  <section class="section how-section" id="como-funciona">
-    <div class="section-header reveal">
-      <div class="section-label">El agente</div>
-      <h2 class="section-title">Cómo nivela el campo de juego</h2>
-      <p class="section-desc">
-        Tierra Clara no reemplaza al abogado ni al acompañante técnico. Le da herramientas para que su análisis sea más rápido, completo y fundamentado en datos verificables.
-      </p>
-    </div>
-    <div class="steps">
-      <div class="step reveal">
-        <div class="step-number">1</div>
-        <div class="step-content">
-          <h3>Describe el proyecto que llegó a la comunidad</h3>
-          <p>Pega el nombre del desarrollador, la ubicación del terreno o el número de permiso. El agente busca automáticamente en registros públicos de CRE, SEMARNAT, SENER y CONABIO.</p>
-        </div>
-      </div>
-      <div class="step reveal">
-        <div class="step-number">2</div>
-        <div class="step-content">
-          <h3>Recibe un análisis integrado en lenguaje claro</h3>
-          <p>El agente cruza permisos, dictámenes, resoluciones judiciales y casos análogos. Identifica riesgos legales, ambientales y sociales que el desarrollador no mencionó.</p>
-        </div>
-      </div>
-      <div class="step reveal">
-        <div class="step-number">3</div>
-        <div class="step-content">
-          <h3>Prepara tu posición para la asamblea o la negociación</h3>
-          <p>Con datos verificables, el acompañante técnico traduce el análisis a la comunidad. La asamblea ejidal decide informada, no a ciegas.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DEMO / PREVIEW -->
-  <section class="demo-section" id="demo">
-    <div class="section-header reveal" style="margin-bottom: 48px;">
-      <div class="section-label">Vista previa</div>
-      <h2 class="section-title">Así se ve una conversación</h2>
-      <p class="section-desc">
-        María José, abogada de una ONG en Mérida, consulta sobre un proyecto solar que llegó a un ejido de Hopelchén.
-      </p>
-    </div>
-    <div class="demo-container reveal">
-      <div class="demo-chat">
-        <div class="demo-message" style="animation-delay: 0.2s;">
-          <div class="demo-avatar bot">TC</div>
-          <div class="demo-bubble bot">
-            Hola, soy <strong>Tierra Clara</strong>. ¿Sobre qué proyecto renovable necesitas información hoy? Puedes darme el nombre del desarrollador, la ubicación o el número de permiso CRE.
-          </div>
-        </div>
-        <div class="demo-message user" style="animation-delay: 0.8s;">
-          <div class="demo-bubble user">
-            Un desarrollador llamado Solar Yucatán S.A. quiere arrendar 200 hectáreas en el ejido de Hopelchén, Campeche. ¿Qué debería revisar?
-          </div>
-          <div class="demo-avatar user">MJ</div>
-        </div>
-        <div class="demo-message" style="animation-delay: 1.4s;">
-          <div class="demo-avatar bot">TC</div>
-          <div class="demo-bubble bot">
-            <span class="tag">ALERTA</span> Encontré <span class="highlight">3 riesgos críticos</span> que deberías revisar antes de cualquier asamblea:<br><br>
-            1. <strong>MIA pendiente</strong> ante SEMARNAT — el proyecto no tiene dictamen favorable de impacto ambiental.<br>
-            2. <strong>Caso análogo</strong>: Yucatán Solar (mismo desarrollador) fue <span class="highlight">suspendido por amparo IV-171/2019</span> por violar consulta previa.<br>
-            3. El terreno está en <span class="highlight">zona de Reserva Los Petenes</span> — cambio de uso de suelo requiere justificación técnica adicional.<br><br>
-            ¿Quieres que profundice en alguno de estos puntos?
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DATA SOURCES -->
-  <section class="section" id="fuentes">
-    <div class="section-header reveal">
-      <div class="section-label">Transparencia</div>
-      <h2 class="section-title">Datos públicos, integrados</h2>
-      <p class="section-desc">
-        Tierra Clara consulta únicamente fuentes oficiales y abiertas. No inventa información: la cruza, traduce y pone en contexto.
-      </p>
-    </div>
-    <div class="sources-grid reveal">
-      <div class="source-item"><div class="source-dot"></div>SENER — Dictámenes de impacto social</div>
-      <div class="source-item"><div class="source-dot"></div>CRE — Permisos de generación</div>
-      <div class="source-item"><div class="source-dot"></div>SEMARNAT — MIA y cambio de uso de suelo</div>
-      <div class="source-item"><div class="source-dot"></div>CONABIO — Zonas de protección ambiental</div>
-      <div class="source-item"><div class="source-dot"></div>RAN — Registro Agrario Nacional</div>
-      <div class="source-item"><div class="source-dot"></div>PJF — Resoluciones judiciales y amparos</div>
-      <div class="source-item"><div class="source-dot"></div>DOF — Regulación vigente</div>
-      <div class="source-item"><div class="source-dot"></div>EjAtlas — Casos de conflictos energéticos</div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIAL -->
-  <section class="section testimonial-section">
-    <div class="testimonial-card reveal">
-      <p class="testimonial-text">
-        "No podemos estar en contra de algo que no conocemos. El problema no es la energía limpia, es la forma en que se implementa: empresarios que llegan manipulando, engañando e invadiendo."
-      </p>
-      <div class="testimonial-author">Activista de la Asamblea Múuch' Xíinbal</div>
-      <div class="testimonial-role">Defensores del Territorio Maya, Yucatán</div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="cta-section">
-    <h2 class="cta-title reveal">Democratiza el acceso al análisis</h2>
-    <p class="cta-desc reveal">
-      Tierra Clara es una herramienta para quienes acompañan a las comunidades. El beneficio llega a la asamblea ejidal a través de quienes defienden la tierra con datos.
+  <!-- WHY -->
+  <section class="section" id="por-que">
+    <div class="section-label reveal">¿Por qué nace tierra clara?</div>
+    <div class="big-number reveal">30%</div>
+    <p class="big-number-caption reveal">
+      del territorio de proyectos renovables aprobados en México está sobre tierras ejidales. Las asambleas deciden sobre arriendos de 30+ años con asimetría informativa brutal.
     </p>
-    <a href="chat.html" class="btn-cta reveal">
-      Comenzar a usar el agente
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-    </a>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider reveal"></div>
+
+  <!-- WHAT -->
+  <section class="section" id="que-tiene">
+    <div class="section-label reveal">¿Qué tiene tierra clara?</div>
+    <div class="features">
+      <div class="feature reveal">
+        <div class="feature-number">955</div>
+        <h3 class="feature-title">fragmentos de regulación mexicana indexados con búsqueda semántica</h3>
+        <p class="feature-desc">
+          No busques en PDFs dispersos. Pregunta en lenguaje natural y el agente encuentra la norma exacta: Ley Agraria, Convenio 169, reglamentos de SEMARNAT, dictámenes de la CRE.
+        </p>
+        <span class="feature-highlight">Traducido: respuestas legales en segundos, no en días de archivo.</span>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-number">38</div>
+        <h3 class="feature-title">proyectos documentados por GeoComunes y Articulación Yucatán</h3>
+        <p class="feature-desc">
+          Cada proyecto trazado en mapa, con permisos, resoluciones judiciales, impactos ambientales y historial de conflictos. Cansahcab, Yucatán Solar, Ticul A: aprende de lo que ya pasó.
+        </p>
+        <span class="feature-highlight">Traducido: alertas de casos análogos antes de que la asamblea firme.</span>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-number" style="font-size: 32px; opacity: 0.4; letter-spacing: 0.1em;">MINUTOS</div>
+        <h3 class="feature-title">Razonamiento comparativo en minutos — no en semanas</h3>
+        <p class="feature-desc">
+          Cruza permisos de la CRE con dictámenes de SEMARNAT, registros del RAN con zonas de CONABIO, y resoluciones del PJF con casos del EjAtlas. Todo en una sola conversación.
+        </p>
+        <span class="feature-highlight">Traducido: un análisis integral que antes tomaba semanas, ahora toma una tarde.</span>
+      </div>
+      <div class="feature reveal">
+        <div class="feature-number" style="font-size: 28px; opacity: 0.35;">¿</div>
+        <h3 class="feature-title">Cuando le falta información, pregunta</h3>
+        <p class="feature-desc">
+          El agente no inventa. Si un dato no está en las fuentes públicas, te dice qué falta y por dónde buscarlo. Transparencia radical como principio de diseño.
+        </p>
+        <span class="feature-highlight">Traducido: honestidad sobre los límites de lo que sabemos.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider reveal"></div>
+
+  <!-- QUOTE -->
+  <section class="quote-section">
+    <p class="quote-text reveal">
+      "Si cuidas la tierra, cuidas a la semilla<br>
+      que puede producir alimento.<br>
+      Si cuidas el agua,<br>
+      tienes agua limpia de por vida."
+    </p>
+    <div class="reveal">
+      <div class="quote-author">Jun Tiburcio</div>
+      <div class="quote-role">poeta totonaca</div>
+    </div>
   </section>
 
   <!-- FOOTER -->
   <footer class="footer">
-    <p class="footer-text">Hecho con cuidado para quienes defienden la tierra</p>
+    <p class="footer-inspiration reveal">
+      Inspirado en <em>Articulación Yucatán</em>, <em>GeoComunes</em>,<br>
+      y los defensores territoriales de la península maya.
+    </p>
+    <div class="footer-divider reveal"></div>
+    <div class="reveal">
+      <div class="footer-name">Adjany Armenta</div>
+      <div class="footer-year">2026</div>
+    </div>
   </footer>
 
   <script>
-    // === NAV SCROLL EFFECT ===
-    const nav = document.getElementById('nav');
+    // ── TURBINE PHYSICS ──
+    const blades = document.getElementById('turbine-blades');
+    let rotation = 0;
+    let velocity = 0.3; // base wind speed
+    let targetVelocity = 0.3;
+    let lastScrollY = window.scrollY;
+    let scrollTimeout;
+
+    function animateTurbine() {
+      // Smooth velocity transition (inertia)
+      velocity += (targetVelocity - velocity) * 0.05;
+      rotation += velocity;
+      blades.setAttribute('transform', `translate(200, 200) rotate(${rotation})`);
+      requestAnimationFrame(animateTurbine);
+    }
+
+    // Scroll-linked wind
     window.addEventListener('scroll', () => {
-      if (window.scrollY > 50) {
-        nav.classList.add('scrolled');
-      } else {
-        nav.classList.remove('scrolled');
-      }
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - lastScrollY;
+      const scrollSpeed = Math.abs(scrollDelta);
+
+      // Faster spin when scrolling
+      targetVelocity = 0.3 + (scrollSpeed * 0.15);
+
+      // Cap max speed
+      if (targetVelocity > 8) targetVelocity = 8;
+
+      lastScrollY = currentScrollY;
+
+      // Return to base wind after scroll stops
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        targetVelocity = 0.3;
+      }, 150);
     });
 
-    // === SCROLL REVEAL ===
-    const revealElements = document.querySelectorAll('.reveal');
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-    revealElements.forEach(el => revealObserver.observe(el));
+    // Start animation
+    animateTurbine();
 
-    // === GSAP ENTRANCE ANIMATIONS ===
+    // ── GSAP ENTRANCE ANIMATIONS ──
     gsap.registerPlugin(ScrollTrigger);
 
-    // Hero entrance
-    gsap.from('.hero-badge', {
-      opacity: 0, y: 20, duration: 0.8, delay: 0.2, ease: 'power2.out'
+    // Hero staggered entrance
+    gsap.to('.hero-title', {
+      opacity: 1, y: 0, duration: 1.2, delay: 0.2,
+      ease: 'power3.out'
     });
-    gsap.from('.hero-title', {
-      opacity: 0, y: 30, duration: 1, delay: 0.4, ease: 'power2.out'
+    gsap.to('.hero-tagline', {
+      opacity: 1, y: 0, duration: 1, delay: 0.6,
+      ease: 'power3.out'
     });
-    gsap.from('.hero-subtitle', {
-      opacity: 0, y: 20, duration: 0.8, delay: 0.7, ease: 'power2.out'
-    });
-    gsap.from('.hero-cta-group', {
-      opacity: 0, y: 20, duration: 0.8, delay: 0.9, ease: 'power2.out'
-    });
-    gsap.from('.hero-stat', {
-      opacity: 0, y: 20, duration: 0.6, stagger: 0.15, delay: 1.1, ease: 'power2.out'
+    gsap.to('.hero-cta', {
+      opacity: 1, y: 0, duration: 0.8, delay: 1.0,
+      ease: 'power3.out'
     });
 
-    // Problem cards stagger
-    gsap.from('.problem-card', {
-      scrollTrigger: { trigger: '.problem-grid', start: 'top 80%' },
-      opacity: 0, y: 40, duration: 0.7, stagger: 0.1, ease: 'power2.out'
+    // Scroll-triggered reveals
+    const revealElements = document.querySelectorAll('.reveal');
+    revealElements.forEach((el, i) => {
+      if (el.closest('.hero')) return;
+
+      gsap.to(el, {
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          toggleActions: 'play none none none'
+        },
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        ease: 'power3.out',
+        delay: i % 3 * 0.08
+      });
     });
 
-    // Steps stagger
-    gsap.from('.step', {
-      scrollTrigger: { trigger: '.steps', start: 'top 80%' },
-      opacity: 0, x: -30, duration: 0.7, stagger: 0.2, ease: 'power2.out'
-    });
-
-    // Demo messages
-    gsap.from('.demo-message', {
-      scrollTrigger: { trigger: '.demo-chat', start: 'top 80%' },
-      opacity: 0, y: 20, duration: 0.6, stagger: 0.3, ease: 'power2.out'
-    });
-
-    // Sources
-    gsap.from('.source-item', {
-      scrollTrigger: { trigger: '.sources-grid', start: 'top 85%' },
-      opacity: 0, y: 20, duration: 0.5, stagger: 0.08, ease: 'power2.out'
-    });
+    // Big number counter animation
+    const bigNumber = document.querySelector('.big-number');
+    if (bigNumber) {
+      gsap.from(bigNumber, {
+        scrollTrigger: { trigger: bigNumber, start: 'top 85%' },
+        opacity: 0,
+        scale: 0.9,
+        duration: 1.4,
+        ease: 'power3.out'
+      });
+    }
   </script>
 </body>
 </html>

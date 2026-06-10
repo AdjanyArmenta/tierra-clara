@@ -68,7 +68,8 @@ def make_db_explorer_agent() -> LlmAgent:
                     **get_default_environment(),
                     "MDB_MCP_CONNECTION_STRING": os.environ["MONGODB_URI"],
                 },
-            )
+            ),
+            timeout=30.0,  # default 5s is too short for npx + Atlas TLS startup
         )
     )
     log.info(

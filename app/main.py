@@ -6,8 +6,10 @@ Run from the project root:
 Endpoints:
     POST /api/transcribe   audio (multipart) → {transcription: str}
     POST /api/analyze      {text: str} → AnalyzeResponse
+    POST /api/explore      {question: str} → ExploreResponse
 """
 
+import asyncio
 import json
 import logging
 import os
@@ -24,13 +26,16 @@ import pymongo
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 load_dotenv()
 
 import google.genai as genai
+from google.adk.runners import InMemoryRunner
+from google.genai import types
 
 from tierra_clara.agents.comparator import run_analysis
+from tierra_clara.agents.db_explorer import make_db_explorer_agent
 from tierra_clara.agents.root_agent import build_site_input, extract_site_input, transcribe_audio
 from tierra_clara.domain.schemas import AnalysisReport
 from tierra_clara.infrastructure.gemini_embedding import GeminiEmbeddingClient
@@ -85,6 +90,16 @@ class AnalyzeResponse(BaseModel):
     status: Literal["incomplete", "complete"]
     missing_fields: list[str] = []
     report: AnalysisReport | None = None
+
+
+class ExploreRequest(BaseModel):
+    question: str = Field(..., min_length=5, max_length=500)
+
+
+class ExploreResponse(BaseModel):
+    answer: str
+    tool_calls: list[dict]  # each dict: {tool, args, result}
+    elapsed_seconds: float
 
 
 # ── Audit logging ─────────────────────────────────────────────────────────────
@@ -240,6 +255,78 @@ async def analyze_endpoint(
             report_id=report_id,
             total_elapsed_seconds=time.monotonic() - t0,
         )
+
+
+# ── DB explorer helper ────────────────────────────────────────────────────────
+
+
+async def _run_db_explorer(question: str) -> tuple[str, list[dict]]:
+    agent = make_db_explorer_agent()
+    runner = InMemoryRunner(agent=agent, app_name="tierra_clara")
+    session = await runner.session_service.create_session(
+        app_name="tierra_clara",
+        user_id="explore_user",
+    )
+    message = types.Content(
+        role="user",
+        parts=[types.Part(text=question)],
+    )
+
+    tool_calls: list[dict] = []
+    final_answer = ""
+    pending_calls: dict[str, dict] = {}
+
+    async for event in runner.run_async(
+        user_id="explore_user",
+        session_id=session.id,
+        new_message=message,
+    ):
+        if event.content and event.content.parts:
+            for part in event.content.parts:
+                fc = getattr(part, "function_call", None)
+                fr = getattr(part, "function_response", None)
+                if fc:
+                    call_key = fc.id or fc.name
+                    pending_calls[call_key] = {
+                        "tool": fc.name,
+                        "args": dict(fc.args or {}),
+                        "result": None,
+                    }
+                elif fr:
+                    call_key = fr.id or fr.name
+                    entry = pending_calls.pop(call_key, None) or {
+                        "tool": fr.name,
+                        "args": {},
+                        "result": None,
+                    }
+                    raw = json.dumps(fr.response, ensure_ascii=False)
+                    entry["result"] = raw[:800] + "…" if len(raw) > 800 else raw
+                    tool_calls.append(entry)
+
+        if event.is_final_response() and event.content and event.content.parts:
+            for part in event.content.parts:
+                if part.text:
+                    final_answer = part.text
+                    break
+
+    return final_answer, tool_calls
+
+
+@app.post("/api/explore", response_model=ExploreResponse)
+async def explore_endpoint(
+    body: ExploreRequest,
+) -> ExploreResponse:
+    import time
+
+    t0 = time.monotonic()
+    try:
+        answer, tool_calls = await _run_db_explorer(body.question)
+        elapsed = round(time.monotonic() - t0, 1)
+        log.info("explore_endpoint: %d tool calls, %.1fs", len(tool_calls), elapsed)
+        return ExploreResponse(answer=answer, tool_calls=tool_calls, elapsed_seconds=elapsed)
+    except Exception as exc:
+        log.error("explore_endpoint failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Error del agente explorador: {str(exc)}")
 
 
 @app.get("/health")
