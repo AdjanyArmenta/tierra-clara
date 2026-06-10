@@ -165,9 +165,12 @@ async def _analyze_site(
 
 
 def _build_analogous_query(site: SiteInput) -> str:
+    # Solo campos estructurados deterministas (technology/capacity/municipality/state).
+    # Se omite community_context (texto libre): su no-determinismo residual a
+    # temperature=0 cascadeaba al embedding → al vector search → al precedente #1.
     return (
         f"proyecto de energía {site.technology} de {site.capacity_mw} MW "
-        f"en {site.municipality}, {site.state}. {site.community_context[:300]}"
+        f"en {site.municipality}, {site.state}"
     )
 
 
