@@ -19,10 +19,10 @@
     :root {
       --color-selva:      #4A6741;
       --color-selva-dark: #3A5235;
-      --color-fondo:      #F4F8F4;
+      --color-fondo:      #EFE6D6;  /* cafecito claro */
       --color-sage:       #5C6B58;
-      --color-sage-light: #8FA889;
-      --color-border:     #D4E0D2;
+      --color-sage-light: #A89A82;
+      --color-border:     #E2D8C6;  /* borde cálido */
       --color-tinta:      #2C2416;
       --color-tinta-soft: #5C5345;
       --color-rojo:       #B85450;
@@ -690,7 +690,136 @@
     }
     .explore-tool-call-item:first-child { border-top: none; padding-top: 0; }
     .explore-tool-name { color: var(--color-selva-dark); font-weight: 500; }
-    .explore-tool-args { color: var(--color-sage-light); font-size: 10.5px; margin-top: 3px; }
+    .explore-tool-args { color: var(--color-sage); font-size: 10.5px; margin-top: 3px; word-break: break-word; }
+
+    /* ── FLOATING EXPLORE WIDGET (chatbot-style) ── */
+    .explore-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 56px;
+      padding: 0 22px 0 18px;
+      border: none;
+      border-radius: 999px;
+      background: var(--color-selva);
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(58, 82, 53, 0.32);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .explore-fab:hover {
+      background: var(--color-selva-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(58, 82, 53, 0.4);
+    }
+    .explore-fab svg { flex-shrink: 0; }
+
+    .explore-panel {
+      position: fixed;
+      bottom: 92px;
+      right: 24px;
+      z-index: 60;
+      width: 400px;
+      max-width: calc(100vw - 48px);
+      max-height: min(640px, calc(100vh - 130px));
+      background: white;
+      border: 1px solid var(--color-border);
+      border-radius: 20px;
+      box-shadow: 0 18px 50px rgba(44, 36, 22, 0.20);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(14px) scale(0.98);
+      transform-origin: bottom right;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .explore-panel.open {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    .explore-panel-header {
+      background: var(--color-selva-dark);
+      color: white;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .explore-panel-title {
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+    .explore-panel-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 5px;
+      letter-spacing: 0.02em;
+    }
+    .explore-panel-close {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+    .explore-panel-close:hover { color: white; background: rgba(255, 255, 255, 0.12); }
+
+    .explore-panel-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .explore-panel-body .input-field { width: 100%; font-size: 14px; }
+    .explore-panel-body #explore-answer-text {
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--color-tinta);
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+    }
+    .explore-section-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--color-sage);
+      margin-bottom: 12px;
+    }
+    .explore-toolbox {
+      background: var(--color-fondo);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 480px) {
+      .explore-panel { right: 12px; left: 12px; width: auto; bottom: 84px; }
+      .explore-fab { right: 16px; bottom: 16px; }
+    }
 
     /* ============================================
        PRINT STYLES
@@ -700,7 +829,8 @@
       #btn-download-pdf,
       #header-back,
       #btn-new-analysis,
-      #exp-explore { display: none !important; }
+      .explore-fab,
+      .explore-panel { display: none !important; }
 
       body { background: white; }
       main { padding: 0; }
@@ -779,10 +909,10 @@
         ></textarea>
         <div class="input-toolbar">
           <input type="file" id="audio-input" accept="audio/*" class="hidden" />
-          <button id="btn-attach" class="toolbar-btn" title="Subir archivo de audio">
+          <button type="button" id="btn-attach" class="toolbar-btn" title="Subir archivo de audio">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
           </button>
-          <button id="btn-mic" class="toolbar-btn" title="Grabar audio">
+          <button type="button" id="btn-mic" class="toolbar-btn" title="Grabar audio">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           </button>
           <span id="rec-timer" class="rec-timer hidden ml-2">00:00</span>
@@ -794,7 +924,7 @@
 
       <div id="audio-preview" class="hidden mb-6 p-4 rounded-xl" style="background: white; border: 1px solid var(--color-border);">
         <audio id="audio-player" controls></audio>
-        <button id="btn-clear-audio" class="mt-3 text-xs underline" style="color: var(--color-sage);">
+        <button type="button" id="btn-clear-audio" class="mt-3 text-xs underline" style="color: var(--color-sage);">
           Quitar audio
         </button>
       </div>
@@ -871,6 +1001,63 @@
     <section id="section-results" class="hidden"></section>
 
   </main>
+
+  <!-- ============ FLOATING DB EXPLORER (chatbot-style) ============ -->
+  <button id="explore-fab" class="explore-fab" title="Explorar la base de datos">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="9" ry="3"/>
+      <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+      <path d="M3 12a9 3 0 0 0 18 0"/>
+    </svg>
+    Explorar BD
+  </button>
+
+  <div id="explore-panel" class="explore-panel" role="dialog" aria-label="Explorar la base de datos">
+    <div class="explore-panel-header">
+      <div>
+        <div class="explore-panel-title">Explorar la base de datos</div>
+        <div class="explore-panel-sub">MongoDB MCP Server · read-only</div>
+      </div>
+      <button id="explore-panel-close" class="explore-panel-close" title="Cerrar" aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="explore-panel-body">
+      <!-- INPUT STATE -->
+      <div id="explore-input-state">
+        <p style="font-size:13px; color:var(--color-tinta-soft); line-height:1.6; margin-bottom:14px;">
+          Pregunta en lenguaje natural sobre los proyectos y la regulación cargados.
+        </p>
+        <input type="text" id="explore-question" class="input-field rounded-xl px-4 py-3 mb-3"
+          placeholder="¿Cuántos proyectos eólicos hay en Yucatán?" />
+        <button id="explore-btn-ask" class="btn-primary w-full px-6 py-3 rounded-xl" style="font-size:14px;">
+          Preguntar
+        </button>
+      </div>
+
+      <!-- LOADING STATE -->
+      <div id="explore-loading-state" class="hidden">
+        <div style="display:flex; align-items:center; gap:12px; padding:12px 0;">
+          <span class="pulse-dot" style="width:10px; height:10px; border-radius:50%; background:var(--color-sage); flex-shrink:0; display:inline-block;"></span>
+          <span id="explore-loading-msg" style="font-size:13px; color:var(--color-sage);">
+            Conectando al MongoDB MCP Server...
+          </span>
+        </div>
+      </div>
+
+      <!-- RESULT STATE -->
+      <div id="explore-result-state" class="hidden">
+        <div class="explore-toolbox">
+          <div class="explore-section-label" style="margin-bottom:14px;">Lo que hizo el agente</div>
+          <div id="explore-tool-calls-list"></div>
+        </div>
+        <div class="explore-section-label">Respuesta</div>
+        <div id="explore-answer-text"></div>
+        <button id="explore-btn-reset" class="btn-secondary w-full px-6 py-3 rounded-xl" style="font-size:14px;">
+          Preguntar otra vez
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

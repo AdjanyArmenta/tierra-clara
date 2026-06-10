@@ -25,4 +25,21 @@ npm-debug.log*
 # Build
 dist/
 build/
+*.egg-info/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Backups
+*.bak
 

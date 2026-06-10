@@ -9,17 +9,13 @@ Endpoints:
     POST /api/explore      {question: str} → ExploreResponse
 """
 
-import asyncio
 import json
 import logging
 import os
-import sys
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
-
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 import certifi
 import pymongo

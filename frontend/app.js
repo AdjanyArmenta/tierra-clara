@@ -4,6 +4,37 @@
 
 const API_BASE = 'http://localhost:8000';
 
+// El análisis completo puede tardar ~2 min (extracción + regulación +
+// proyectos análogos + razonamiento comparativo en Gemini). Timeout generoso
+// para que un request largo no se corte solo.
+const ANALYZE_TIMEOUT_MS = 240000;   // 4 min
+const DEFAULT_TIMEOUT_MS  = 60000;   // 1 min para transcribe/explore
+
+// fetch con timeout vía AbortController + mensajes de error legibles.
+// Distingue "la conexión se cortó / servidor no responde" (que Chrome
+// suele disfrazar de error de CORS) de un error real devuelto por el server.
+async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error(
+        `El servidor tardó más de ${Math.round(timeoutMs / 1000)}s en responder. ` +
+        'El análisis puede tardar; vuelve a intentarlo o revisa que el backend siga activo.'
+      );
+    }
+    // TypeError: Failed to fetch → backend caído o conexión interrumpida.
+    throw new Error(
+      'No se pudo conectar con el servidor (¿está corriendo el backend en ' +
+      `${API_BASE}?). La conexión se interrumpió antes de recibir respuesta.`
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // === DOM ===
 const sectionInput        = document.getElementById('section-input');
 const sectionTranscription = document.getElementById('section-transcription');
@@ -64,7 +95,7 @@ function showSection(section) {
 // AUDIO — FILE UPLOAD
 // =====================================================
 
-btnAttach.addEventListener('click', () => audioInput.click());
+btnAttach.addEventListener('click', (e) => { e.preventDefault(); audioInput.click(); });
 
 audioInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
@@ -183,7 +214,10 @@ const FIELD_LABELS = {
 // =====================================================
 
 btnSubmitInput.addEventListener('click', async () => {
+  if (btnSubmitInput.disabled) return;
+
   if (currentAudioFile) {
+    btnSubmitInput.disabled = true;
     showSection(sectionLoading);
     loadingMessage.textContent = 'Transcribiendo el audio...';
     try {
@@ -197,10 +231,17 @@ btnSubmitInput.addEventListener('click', async () => {
         `No pudimos transcribir el audio.<br>${err.message || '¿Está corriendo el backend?'}`,
         sectionInput
       );
+    } finally {
+      btnSubmitInput.disabled = false;
     }
   } else if (textInput.value.trim()) {
+    btnSubmitInput.disabled = true;
     currentText = textInput.value.trim();
-    proceedToAnalysis(currentText, sectionInput);
+    try {
+      await proceedToAnalysis(currentText, sectionInput);
+    } finally {
+      btnSubmitInput.disabled = false;
+    }
   } else {
     alert('Sube un audio, graba uno, o escribe una descripción.');
   }
@@ -514,70 +555,10 @@ function renderExpediente(report) {
         </button>
       </div>
 
-      <!-- EXPLORE SECTION -->
-      <div id="exp-explore" style="margin-top:48px; opacity:0;">
-        <div class="result-card" style="opacity:1; border-top:3px solid var(--color-selva);">
-          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
-            <div>
-              <span class="result-card-label" style="margin-bottom:6px;">Herramienta · Explorar la base de datos</span>
-              <h2 class="serif" style="font-size:20px; font-weight:600; color:var(--color-tinta); letter-spacing:-0.015em;">
-                Explorar la base de datos
-              </h2>
-            </div>
-            <span class="mono" style="font-size:10.5px; color:var(--color-sage-light); white-space:nowrap;">
-              MongoDB MCP Server · read-only
-            </span>
-          </div>
-
-          <!-- INPUT STATE -->
-          <div id="explore-input-state">
-            <div style="display:flex; gap:12px; align-items:center;">
-              <input type="text" id="explore-question" class="input-field rounded-xl px-4 py-3"
-                style="flex:1; font-size:14px;"
-                placeholder="¿Cuántos proyectos eólicos hay en el estado de Yucatán?" />
-              <button id="explore-btn-ask" class="btn-primary px-6 py-3 rounded-xl"
-                style="white-space:nowrap; font-size:14px;">
-                Preguntar
-              </button>
-            </div>
-          </div>
-
-          <!-- LOADING STATE -->
-          <div id="explore-loading-state" class="hidden">
-            <div style="display:flex; align-items:center; gap:12px; padding:12px 0;">
-              <span class="pulse-dot" style="width:10px; height:10px; border-radius:50%; background:var(--color-sage); flex-shrink:0; display:inline-block;"></span>
-              <span id="explore-loading-msg" style="font-size:13px; color:var(--color-sage);">
-                Conectando al MongoDB MCP Server...
-              </span>
-            </div>
-          </div>
-
-          <!-- RESULT STATE -->
-          <div id="explore-result-state" class="hidden">
-            <div style="background:var(--color-fondo); border-radius:12px; padding:20px 24px; margin-bottom:24px;">
-              <div style="font-family:'Inter',sans-serif; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-sage); margin-bottom:14px;">
-                Lo que hizo el agente
-              </div>
-              <div id="explore-tool-calls-list"></div>
-            </div>
-            <div style="font-family:'Inter',sans-serif; font-size:10px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-sage); margin-bottom:14px;">
-              Respuesta
-            </div>
-            <div id="explore-answer-text" class="serif"
-              style="font-size:22px; line-height:1.5; color:var(--color-tinta); letter-spacing:-0.01em; margin-bottom:28px;">
-            </div>
-            <button id="explore-btn-reset" class="btn-secondary px-6 py-3 rounded-xl" style="font-size:14px;">
-              Preguntar otra vez
-            </button>
-          </div>
-        </div>
-      </div>
-
     </div>
   `;
 
   document.getElementById('btn-new-analysis').addEventListener('click', () => location.reload());
-  setupExploreSection();
 }
 
 // =====================================================
@@ -765,7 +746,7 @@ function animateExpediente() {
   const cards = [
     '#exp-summary', '#exp-comparison', '#exp-redflags',
     '#exp-articles', '#exp-analogs', '#exp-comparative',
-    '#exp-recommendations', '#exp-footer', '#exp-explore',
+    '#exp-recommendations', '#exp-footer',
   ];
 
   gsap.set(cards, { y: 14 });
@@ -860,16 +841,47 @@ function setupExploreSection() {
   });
 }
 
+// === Floating widget toggle ===
+function setupExploreWidget() {
+  const fab   = document.getElementById('explore-fab');
+  const panel = document.getElementById('explore-panel');
+  const close = document.getElementById('explore-panel-close');
+  if (!fab || !panel) return;
+
+  function openPanel() {
+    panel.classList.add('open');
+    fab.setAttribute('aria-expanded', 'true');
+    const q = document.getElementById('explore-question');
+    if (q) setTimeout(() => q.focus(), 150);
+  }
+  function closePanel() {
+    panel.classList.remove('open');
+    fab.setAttribute('aria-expanded', 'false');
+  }
+
+  fab.addEventListener('click', () => {
+    panel.classList.contains('open') ? closePanel() : openPanel();
+  });
+  close.addEventListener('click', closePanel);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
+  });
+}
+
+// Wire the static explore panel + floating widget once on load.
+setupExploreSection();
+setupExploreWidget();
+
 // =====================================================
 // REAL API
 // =====================================================
 
 async function exploreDatabase(question) {
-  const res = await fetch(`${API_BASE}/api/explore`, {
+  const res = await fetchWithTimeout(`${API_BASE}/api/explore`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ question }),
-  });
+  }, ANALYZE_TIMEOUT_MS);
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Error desconocido del servidor.' }));
     throw new Error(err.detail || `Error ${res.status}`);
@@ -880,10 +892,10 @@ async function exploreDatabase(question) {
 async function transcribeAudio(audioFile) {
   const formData = new FormData();
   formData.append('audio', audioFile);
-  const res = await fetch(`${API_BASE}/api/transcribe`, {
+  const res = await fetchWithTimeout(`${API_BASE}/api/transcribe`, {
     method: 'POST',
     body: formData,
-  });
+  }, DEFAULT_TIMEOUT_MS);
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Error desconocido del servidor.' }));
     throw new Error(err.detail || `Error ${res.status}`);
@@ -893,11 +905,11 @@ async function transcribeAudio(audioFile) {
 }
 
 async function analyzeText(text) {
-  const res = await fetch(`${API_BASE}/api/analyze`, {
+  const res = await fetchWithTimeout(`${API_BASE}/api/analyze`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
-  });
+  }, ANALYZE_TIMEOUT_MS);
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Error desconocido del servidor.' }));
     throw new Error(err.detail || `Error ${res.status}`);

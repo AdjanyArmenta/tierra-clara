@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tierra Clara</title>
 
-  <script type='text/javascript' src='https://prod-chat-kimi.tos-cn-beijing.volces.com/f_UIYwN24aF8bCcVQudU-e09p58SiMYx4AZcm94G1p51qQYO5KlTGmKbTlrA6YJTaMKQnIbL4b6ENyH_gZlAz2efYvtzshjg4wVHwvffq_8i-GAfNZ1r4rHc3NaAfZ5dJo6SfwegAiGH0UYy4mS7xNz1mQ9_DqkJMTlZkncnN4EMFVzWvC_3H2UlhkQPi1vPyGlg5iP_sWoPZ-W8tpCcDg8_9GD4QZliO1CZhSNqFwpXgz24FgcozfmXO2njPOb8zxBN8veelyOxPEi6yn1KkUl8zF0hmvdyfCrDdUw8uyRkeh4JYrwECx80YCSniw92Lpfo1q8e2kRYkh9qWpYFNsh0HnAO6DDAJ_yiauBEEkJD7gvSLluYuVLAJojaVYgmhooqAhXfnQO02a-sBKoytqF0NuSHc43U8PvZglCDmCHU76Pm0-cy1n7pb5g7wMkMPQzqy81joCZYpNMMoz6COgahPG18swfy72ZMGUIM_z7Cp4MD2zKZrzT8bMG4fK-EwTskrn3SkYTEN55QdKkUdTMKq9pnh2CRRLYe10n38sK3iTd1BjPkTip5n2aS0ROTz2llUIR0zbOo12YuksGsxcvuG6f0B-VB0IeQtw1lrkGbDmbX35tiBumQ7sqljrwbsvbtdZ8Nsu-CR8eaO3P6O7tfToxmlwTJRTBJDe6UKVRmUEO_JMhWfgfQI2oK1yJD0yrVUtsfSmbIDBAAGvtrUx-uUwlT23zO60otu3wnN8el_aXuVCzMPkXeH9ZLLRgmd3RA9-pItabQmY6iVvRF3V_ig2G5PwdpEJQy0AdI7Khc5wnf8RZFQ_Dg3f7ihW8vKPy7Vn_rfPfopFReYi5oAuBIReysvjuLbyOL-ssDY2u4NFYjho10sTo8g-JiKjz6HSW99ckJX4ehDO17BvCcM4v8Hp7JUS9_dLk7yccwufd_EljXTd6GvHUw1l2uZ59YsiliE3ma-YgIctijK8wdSOFwqoDtYqYVXGKLvjrHXmTCdnGbSWtaD0-P1wGC0Cgv4eRkdcIL-Fq1e-_aJlVot0jkJKHDt8sD2w4wIcPkZoU9Jg'></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -96,17 +96,17 @@
       overflow: hidden;
     }
 
-    /* Turbine container */
+    /* Turbine container — anchored to the left side, tall */
     .turbine-container {
       position: absolute;
       top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 500px;
-      height: 500px;
+      left: 3%;
+      transform: translateY(-50%);
+      width: clamp(320px, 68vh, 600px);
+      height: clamp(320px, 84vh, 760px);
       z-index: 1;
       pointer-events: none;
-      opacity: 0.12;
+      opacity: 0.16;
     }
 
     .turbine-container svg {
@@ -242,6 +242,7 @@
       margin: 0 auto;
       padding: 120px 32px;
     }
+    .section-wide { max-width: 1160px; }
 
     .section-label {
       font-size: 11px;
@@ -283,22 +284,24 @@
       max-width: 480px;
     }
 
-    /* ── FEATURES ── */
+    /* ── FEATURES (horizontal row) ── */
     .features {
-      display: flex;
-      flex-direction: column;
-      gap: 64px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 36px;
     }
+    @media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); gap: 40px 32px; } }
+    @media (max-width: 540px) { .features { grid-template-columns: 1fr; gap: 48px; } }
 
     .feature {
       position: relative;
-      padding-left: 40px;
+      padding-top: 26px;
     }
     .feature::before {
       content: "";
       position: absolute;
-      left: 0; top: 8px;
-      width: 20px; height: 1px;
+      left: 0; top: 0;
+      width: 28px; height: 1px;
       background: var(--tierra);
       opacity: 0.4;
     }
@@ -437,12 +440,12 @@
     @media (max-width: 640px) {
       .nav { padding: 20px 24px; }
       .section { padding: 80px 24px; }
-      .feature { padding-left: 28px; }
       .quote-section { padding: 100px 24px; }
       .turbine-container {
-        width: 320px;
-        height: 320px;
-        opacity: 0.08;
+        left: -8%;
+        width: clamp(280px, 70vw, 360px);
+        height: clamp(280px, 70vw, 360px);
+        opacity: 0.09;
       }
     }
   </style>
@@ -512,7 +515,7 @@
   <div class="divider reveal"></div>
 
   <!-- WHAT -->
-  <section class="section" id="que-tiene">
+  <section class="section section-wide" id="que-tiene">
     <div class="section-label reveal">¿Qué tiene tierra clara?</div>
     <div class="features">
       <div class="feature reveal">
@@ -571,7 +574,7 @@
   <footer class="footer">
     <p class="footer-inspiration reveal">
       Inspirado en <em>Articulación Yucatán</em>, <em>GeoComunes</em>,<br>
-      y los defensores territoriales de la península maya.
+      y los defensores territoriales de la península maya. <3
     </p>
     <div class="footer-divider reveal"></div>
     <div class="reveal">
