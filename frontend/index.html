@@ -12,444 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <style>
-    :root {
-      --piedra: #F5EDE1;
-      --papel: #FAF6EF;
-      --tinta: #2C2416;
-      --tinta-sutil: #6B5E4F;
-      --selva: #4A6741;
-      --selva-suave: #6B8A62;
-      --tierra: #8B5A3C;
-      --tierra-suave: #A67B5B;
-      --ceniza: #E0D5C5;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--piedra);
-      color: var(--tinta);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    .font-display { font-family: 'Fraunces', serif; }
-
-    ::selection {
-      background: var(--selva);
-      color: var(--papel);
-    }
-
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: var(--piedra); }
-    ::-webkit-scrollbar-thumb { background: var(--ceniza); border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--tierra-suave); }
-
-    /* ── NAV ── */
-    .nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      padding: 28px 40px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      mix-blend-mode: difference;
-    }
-    .nav-logo {
-      font-family: 'Fraunces', serif;
-      font-size: 15px;
-      font-weight: 500;
-      color: #fff;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-    }
-    .nav-cta {
-      font-size: 13px;
-      font-weight: 500;
-      color: #fff;
-      text-decoration: none;
-      letter-spacing: 0.06em;
-      border-bottom: 1px solid rgba(255,255,255,0.3);
-      padding-bottom: 2px;
-      transition: border-color 0.3s ease;
-    }
-    .nav-cta:hover {
-      border-color: rgba(255,255,255,0.8);
-    }
-
-    /* ── HERO WITH TURBINE ── */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 120px 32px 80px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Turbine container — anchored to the left side, tall */
-    .turbine-container {
-      position: absolute;
-      top: 50%;
-      left: 3%;
-      transform: translateY(-50%);
-      width: clamp(320px, 68vh, 600px);
-      height: clamp(320px, 84vh, 760px);
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0.16;
-    }
-
-    .turbine-container svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    /* Turbine parts */
-    .turbine-tower {
-      stroke: var(--tierra);
-      stroke-width: 2;
-      fill: none;
-      opacity: 0.6;
-    }
-
-    .turbine-nacelle {
-      fill: var(--selva);
-      opacity: 0.4;
-    }
-
-    .turbine-hub {
-      fill: var(--tinta);
-      opacity: 0.5;
-    }
-
-    .turbine-blade {
-      fill: var(--selva);
-      opacity: 0.25;
-      stroke: var(--selva);
-      stroke-width: 0.5;
-    }
-
-    /* Hero content above turbine */
-    .hero-content {
-      position: relative;
-      z-index: 10;
-      max-width: 720px;
-    }
-
-    .hero-title {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(52px, 9vw, 120px);
-      font-weight: 300;
-      line-height: 0.95;
-      letter-spacing: -0.04em;
-      color: var(--tinta);
-      margin-bottom: 48px;
-    }
-    .hero-title .accent {
-      font-style: italic;
-      font-weight: 400;
-      color: var(--selva);
-    }
-
-    .hero-tagline {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(18px, 2.2vw, 26px);
-      font-weight: 300;
-      font-style: italic;
-      line-height: 1.5;
-      color: var(--tinta-sutil);
-      max-width: 520px;
-      margin: 0 auto 56px;
-    }
-
-    .hero-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--selva);
-      text-decoration: none;
-      border: 1px solid var(--selva);
-      padding: 16px 36px;
-      border-radius: 999px;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-cta::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--selva);
-      transform: scaleX(0);
-      transform-origin: right;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: -1;
-    }
-    .hero-cta:hover {
-      color: var(--papel);
-      border-color: var(--selva);
-    }
-    .hero-cta:hover::before {
-      transform: scaleX(1);
-      transform-origin: left;
-    }
-    .hero-cta svg {
-      transition: transform 0.3s ease;
-    }
-    .hero-cta:hover svg {
-      transform: translateX(4px);
-    }
-
-    /* ── DIVIDER ── */
-    .divider {
-      width: 100%;
-      max-width: 800px;
-      margin: 0 auto;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--ceniza), transparent);
-      position: relative;
-    }
-    .divider::after {
-      content: "◆";
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      color: var(--ceniza);
-      font-size: 10px;
-      background: var(--piedra);
-      padding: 0 16px;
-    }
-
-    /* ── SECTIONS ── */
-    .section {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 120px 32px;
-    }
-    .section-wide { max-width: 1160px; }
-
-    .section-label {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--tierra);
-      margin-bottom: 32px;
-    }
-
-    .section-title {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(28px, 3.5vw, 42px);
-      font-weight: 400;
-      line-height: 1.15;
-      color: var(--tinta);
-      margin-bottom: 48px;
-    }
-
-    /* ── BIG NUMBER ── */
-    .big-number {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(80px, 14vw, 180px);
-      font-weight: 300;
-      line-height: 0.85;
-      color: var(--selva);
-      opacity: 0.18;
-      letter-spacing: -0.04em;
-      margin-bottom: 24px;
-    }
-
-    .big-number-caption {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(20px, 2.5vw, 28px);
-      font-weight: 400;
-      font-style: italic;
-      line-height: 1.4;
-      color: var(--tinta);
-      max-width: 480px;
-    }
-
-    /* ── FEATURES (horizontal row) ── */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 36px;
-    }
-    @media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); gap: 40px 32px; } }
-    @media (max-width: 540px) { .features { grid-template-columns: 1fr; gap: 48px; } }
-
-    .feature {
-      position: relative;
-      padding-top: 26px;
-    }
-    .feature::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 0;
-      width: 28px; height: 1px;
-      background: var(--tierra);
-      opacity: 0.4;
-    }
-
-    .feature-number {
-      font-family: 'Fraunces', serif;
-      font-size: 48px;
-      font-weight: 300;
-      color: var(--selva);
-      opacity: 0.25;
-      line-height: 1;
-      margin-bottom: 8px;
-    }
-
-    .feature-title {
-      font-family: 'Fraunces', serif;
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--tinta);
-      line-height: 1.3;
-      margin-bottom: 12px;
-    }
-
-    .feature-desc {
-      font-size: 16px;
-      line-height: 1.7;
-      color: var(--tinta-sutil);
-      max-width: 520px;
-    }
-
-    .feature-highlight {
-      display: inline-block;
-      background: rgba(74, 103, 65, 0.08);
-      color: var(--selva);
-      padding: 2px 10px;
-      border-radius: 4px;
-      font-size: 14px;
-      font-weight: 500;
-      margin-top: 12px;
-    }
-
-    /* ── QUOTE ── */
-    .quote-section {
-      background: var(--tinta);
-      color: var(--papel);
-      padding: 140px 32px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .quote-section::before {
-      content: """;
-      font-family: 'Fraunces', serif;
-      font-size: 300px;
-      font-weight: 300;
-      color: rgba(250, 246, 239, 0.03);
-      position: absolute;
-      top: -60px; left: 50%;
-      transform: translateX(-50%);
-      line-height: 1;
-      pointer-events: none;
-    }
-
-    .quote-text {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(22px, 3vw, 36px);
-      font-weight: 300;
-      font-style: italic;
-      line-height: 1.5;
-      max-width: 680px;
-      margin: 0 auto 40px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .quote-author {
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--tierra-suave);
-      margin-bottom: 4px;
-    }
-    .quote-role {
-      font-size: 13px;
-      color: rgba(250, 246, 239, 0.5);
-      font-style: italic;
-    }
-
-    /* ── FOOTER ── */
-    .footer {
-      padding: 80px 32px 60px;
-      text-align: center;
-    }
-
-    .footer-inspiration {
-      font-size: 13px;
-      color: var(--tinta-sutil);
-      line-height: 1.8;
-      max-width: 480px;
-      margin: 0 auto 32px;
-    }
-    .footer-inspiration em {
-      font-style: italic;
-      color: var(--tierra);
-    }
-
-    .footer-divider {
-      width: 40px;
-      height: 1px;
-      background: var(--ceniza);
-      margin: 0 auto 24px;
-    }
-
-    .footer-name {
-      font-family: 'Fraunces', serif;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--tinta);
-      letter-spacing: 0.02em;
-    }
-    .footer-year {
-      font-size: 12px;
-      color: var(--tinta-sutil);
-      margin-top: 4px;
-      letter-spacing: 0.1em;
-    }
-
-    /* ── REVEAL ── */
-    .reveal {
-      opacity: 0;
-      transform: translateY(40px);
-    }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 640px) {
-      .nav { padding: 20px 24px; }
-      .section { padding: 80px 24px; }
-      .quote-section { padding: 100px 24px; }
-      .turbine-container {
-        left: -8%;
-        width: clamp(280px, 70vw, 360px);
-        height: clamp(280px, 70vw, 360px);
-        opacity: 0.09;
-      }
-    }
-  </style>
-<base target="_blank">
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/landing.css" />
 </head>
 <body>
 
@@ -504,10 +68,10 @@
 
   <!-- WHY -->
   <section class="section" id="por-que">
-    <div class="section-label reveal">¿Por qué nace tierra clara?</div>
-    <div class="big-number reveal">30%</div>
+    <div class="section-label reveal">¿Por qué nace Tierra Clara?</div>
+    <div class="big-number reveal">30 <span style="font-size:0.42em; font-style:italic; letter-spacing:-0.02em;">años</span></div>
     <p class="big-number-caption reveal">
-      del territorio de proyectos renovables aprobados en México está sobre tierras ejidales. Las asambleas deciden sobre arriendos de 30+ años con asimetría informativa brutal.
+      Es el plazo por el que una comunidad puede ceder el uso de su tierra ejidal para un proyecto energético, prorrogable por otro tanto. La asamblea suele decidir en una sola sesión, sin un análisis legal independiente a la mano. Tierra Clara busca cerrar esa brecha.
     </p>
   </section>
 
@@ -516,39 +80,35 @@
 
   <!-- WHAT -->
   <section class="section section-wide" id="que-tiene">
-    <div class="section-label reveal">¿Qué tiene tierra clara?</div>
+    <div class="section-label reveal">¿Qué tiene Tierra Clara?</div>
     <div class="features">
       <div class="feature reveal">
-        <div class="feature-number">955</div>
-        <h3 class="feature-title">fragmentos de regulación mexicana indexados con búsqueda semántica</h3>
+        <div class="feature-number">5</div>
+        <h3 class="feature-title">leyes federales completas, listas para consultar</h3>
         <p class="feature-desc">
-          No busques en PDFs dispersos. Pregunta en lenguaje natural y el agente encuentra la norma exacta: Ley Agraria, Convenio 169, reglamentos de SEMARNAT, dictámenes de la CRE.
+          Las cinco leyes que rigen estos proyectos: Ley Agraria, Convenio 169 de la OIT, Ley de la Industria Eléctrica y su reglamento, y la LGEEPA. Le preguntas con tus palabras y te dice qué dicen y en qué artículo, sin que tengas que leer los PDFs.
         </p>
-        <span class="feature-highlight">Traducido: respuestas legales en segundos, no en días de archivo.</span>
       </div>
       <div class="feature reveal">
         <div class="feature-number">38</div>
-        <h3 class="feature-title">proyectos documentados por GeoComunes y Articulación Yucatán</h3>
+        <h3 class="feature-title">proyectos reales de la península, para aprender de ellos</h3>
         <p class="feature-desc">
-          Cada proyecto trazado en mapa, con permisos, resoluciones judiciales, impactos ambientales y historial de conflictos. Cansahcab, Yucatán Solar, Ticul A: aprende de lo que ya pasó.
+          Parques solares y eólicos que ya se propusieron en Yucatán, Campeche y Quintana Roo, con lo que les pasó: cuáles avanzaron, cuáles se frenaron y por qué. Tomados de un registro público (GeoComunes).
         </p>
-        <span class="feature-highlight">Traducido: alertas de casos análogos antes de que la asamblea firme.</span>
       </div>
       <div class="feature reveal">
-        <div class="feature-number" style="font-size: 32px; opacity: 0.4; letter-spacing: 0.1em;">MINUTOS</div>
-        <h3 class="feature-title">Razonamiento comparativo en minutos — no en semanas</h3>
+        <div class="feature-number">~2 <span style="font-size:0.4em; font-style:italic; letter-spacing:0;">min</span></div>
+        <h3 class="feature-title">y un informe claro, listo para llevar a la asamblea</h3>
         <p class="feature-desc">
-          Cruza permisos de la CRE con dictámenes de SEMARNAT, registros del RAN con zonas de CONABIO, y resoluciones del PJF con casos del EjAtlas. Todo en una sola conversación.
+          El agente junta la ley que aplica con los casos parecidos y arma un informe entendible: las alertas del proyecto, lo que dice la ley y los pasos a seguir. Hacerlo a mano toma días.
         </p>
-        <span class="feature-highlight">Traducido: un análisis integral que antes tomaba semanas, ahora toma una tarde.</span>
       </div>
       <div class="feature reveal">
-        <div class="feature-number" style="font-size: 28px; opacity: 0.35;">¿</div>
-        <h3 class="feature-title">Cuando le falta información, pregunta</h3>
+        <div class="feature-number">0</div>
+        <h3 class="feature-title">datos inventados</h3>
         <p class="feature-desc">
-          El agente no inventa. Si un dato no está en las fuentes públicas, te dice qué falta y por dónde buscarlo. Transparencia radical como principio de diseño.
+          Si algo no está en sus fuentes, te dice qué falta en lugar de rellenar el hueco. Prefiere decir "no sé" a equivocarse.
         </p>
-        <span class="feature-highlight">Traducido: honestidad sobre los límites de lo que sabemos.</span>
       </div>
     </div>
   </section>
@@ -583,94 +143,6 @@
     </div>
   </footer>
 
-  <script>
-    // ── TURBINE PHYSICS ──
-    const blades = document.getElementById('turbine-blades');
-    let rotation = 0;
-    let velocity = 0.3; // base wind speed
-    let targetVelocity = 0.3;
-    let lastScrollY = window.scrollY;
-    let scrollTimeout;
-
-    function animateTurbine() {
-      // Smooth velocity transition (inertia)
-      velocity += (targetVelocity - velocity) * 0.05;
-      rotation += velocity;
-      blades.setAttribute('transform', `translate(200, 200) rotate(${rotation})`);
-      requestAnimationFrame(animateTurbine);
-    }
-
-    // Scroll-linked wind
-    window.addEventListener('scroll', () => {
-      const currentScrollY = window.scrollY;
-      const scrollDelta = currentScrollY - lastScrollY;
-      const scrollSpeed = Math.abs(scrollDelta);
-
-      // Faster spin when scrolling
-      targetVelocity = 0.3 + (scrollSpeed * 0.15);
-
-      // Cap max speed
-      if (targetVelocity > 8) targetVelocity = 8;
-
-      lastScrollY = currentScrollY;
-
-      // Return to base wind after scroll stops
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        targetVelocity = 0.3;
-      }, 150);
-    });
-
-    // Start animation
-    animateTurbine();
-
-    // ── GSAP ENTRANCE ANIMATIONS ──
-    gsap.registerPlugin(ScrollTrigger);
-
-    // Hero staggered entrance
-    gsap.to('.hero-title', {
-      opacity: 1, y: 0, duration: 1.2, delay: 0.2,
-      ease: 'power3.out'
-    });
-    gsap.to('.hero-tagline', {
-      opacity: 1, y: 0, duration: 1, delay: 0.6,
-      ease: 'power3.out'
-    });
-    gsap.to('.hero-cta', {
-      opacity: 1, y: 0, duration: 0.8, delay: 1.0,
-      ease: 'power3.out'
-    });
-
-    // Scroll-triggered reveals
-    const revealElements = document.querySelectorAll('.reveal');
-    revealElements.forEach((el, i) => {
-      if (el.closest('.hero')) return;
-
-      gsap.to(el, {
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 88%',
-          toggleActions: 'play none none none'
-        },
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        ease: 'power3.out',
-        delay: i % 3 * 0.08
-      });
-    });
-
-    // Big number counter animation
-    const bigNumber = document.querySelector('.big-number');
-    if (bigNumber) {
-      gsap.from(bigNumber, {
-        scrollTrigger: { trigger: bigNumber, start: 'top 85%' },
-        opacity: 0,
-        scale: 0.9,
-        duration: 1.4,
-        ease: 'power3.out'
-      });
-    }
-  </script>
+  <script src="js/landing.js"></script>
 </body>
 </html>

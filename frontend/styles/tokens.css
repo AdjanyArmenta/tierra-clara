@@ -1,0 +1,38 @@
+/* ============================================================
+   TIERRA CLARA — design tokens (single source of truth)
+   NOTA: dos familias de nombres por legado:
+   - landing (index.html) usa --piedra/--papel/--tinta/--selva...
+   - app (chat.html) usa --color-*
+   Unificarlas es trabajo futuro; por ahora viven juntas aquí.
+   ============================================================ */
+
+/* --- Landing palette --- */
+:root {
+      --piedra: #F5EDE1;
+      --papel: #FAF6EF;
+      --tinta: #2C2416;
+      --tinta-sutil: #6B5E4F;
+      --selva: #4A6741;
+      --selva-suave: #6B8A62;
+      --tierra: #8B5A3C;
+      --tierra-suave: #A67B5B;
+      --ceniza: #E0D5C5;
+    }
+
+/* --- App palette --- */
+:root {
+      --color-selva:      #4A6741;
+      --color-selva-dark: #3A5235;
+      --color-fondo:      #EFE6D6;  /* cafecito claro */
+      --color-sage:       #5C6B58;
+      --color-sage-light: #A89A82;
+      --color-border:     #E2D8C6;  /* borde cálido */
+      --color-tinta:      #2C2416;
+      --color-tinta-soft: #5C5345;
+      --color-rojo:       #B85450;
+      --color-rojo-bg:    #F5E0DF;
+      --color-verde:      #5A8456;
+      --color-verde-bg:   #DEEBDC;
+      --color-azul-info:  #4A6B7C;
+      --color-azul-bg:    #E0E9EE;
+    }

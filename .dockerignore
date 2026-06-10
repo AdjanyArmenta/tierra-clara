@@ -1,0 +1,27 @@
+# VCS / entornos
+.git
+.gitignore
+.venv
+venv
+env
+
+# Python caches
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Datos de seeding/runtime no necesarios en la imagen
+# (las colecciones ya viven en MongoDB Atlas; el corpus no se lee de disco)
+data
+
+# Local / credenciales / docs
+.env
+*.json
+.claude
+docs
+tests
+scripts
+README.md
+LICENSE

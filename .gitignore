@@ -43,3 +43,10 @@ env/
 # Backups
 *.bak
 
+# Audit logs (runtime output, cambian en cada corrida)
+data/audit/*.jsonl
+
+# AI assistant tooling / local working notes (not for the public repo)
+CLAUDE.md
+.claude/
+

@@ -22,6 +22,7 @@ import pymongo
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -328,3 +329,11 @@ async def explore_endpoint(
 @app.get("/health")
 async def health() -> dict:
     return {"status": "ok"}
+
+
+# Sirve el frontend estático (landing + chat) desde el mismo origen que la API,
+# para que el app desplegado sea una sola URL y el frontend llame a /api/*
+# de forma relativa. Se monta al final: las rutas /api/* y /health tienen prioridad.
+_FRONTEND_DIR = _ROOT / "frontend"
+if _FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(_FRONTEND_DIR), html=True), name="frontend")
