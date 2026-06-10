@@ -20,6 +20,7 @@ import os
 from google.adk.agents import LlmAgent
 from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
+from google.genai import types as genai_types
 from mcp import StdioServerParameters
 from mcp.client.stdio import get_default_environment
 
@@ -111,4 +112,5 @@ def make_db_explorer_agent() -> LlmAgent:
         model="gemini-2.5-flash",
         instruction=_DB_EXPLORER_INSTRUCTION,
         tools=[mongo_mcp],
+        generate_content_config=genai_types.GenerateContentConfig(temperature=0),
     )
