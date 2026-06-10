@@ -39,7 +39,7 @@ _DEMO_AUDIO = _ROOT / "data" / "demo" / "demo_audio.mp3"
 _AUDIT = _ROOT / "data" / "audit"
 
 
-async def main(n_runs: int) -> None:
+async def main(n_runs: int, delay_s: int) -> None:
     genai_client = genai.Client()
     mongo_client = pymongo.MongoClient(os.environ["MONGODB_URI"], tlsCAFile=certifi.where())
     db = mongo_client["tierra_clara"]
@@ -52,13 +52,21 @@ async def main(n_runs: int) -> None:
     audio_bytes = _DEMO_AUDIO.read_bytes()
     text = await transcribe_audio(audio_bytes, genai_client, mime_type="audio/mpeg")
     print(f"Transcription ({len(text)} chars):\n  {text[:200]}...\n")
-    print(f"Running the full pipeline {n_runs} times...\n")
+
+    # El audio del demo menciona "Hopelchén" pero no el estado, así que en el
+    # flujo real el usuario lo completa en el paso de "campos faltantes".
+    # Reproducimos ese texto ya completado, que es lo que el pipeline analiza.
+    text = text + " El proyecto está en el estado de Campeche."
+    print("(estado completado: 'Campeche', como tras el paso de campos faltantes)\n")
+    print(f"Running the full pipeline {n_runs} times (con delay anti-429)...\n")
 
     top1_ids: list[str] = []
     top1_names: dict[str, str] = {}
     successes = 0
 
     for i in range(1, n_runs + 1):
+        if i > 1:
+            await asyncio.sleep(delay_s)  # espacia las llamadas para evitar 429 de Vertex
         try:
             extracted = await extract_site_input(text, genai_client)
             if extracted.missing_fields:
@@ -115,5 +123,8 @@ async def main(n_runs: int) -> None:
 
 
 if __name__ == "__main__":
+    # Uso: validate_consistency.py [N_runs] [delay_segundos]
+    # Si topas 429 de Vertex, sube el delay (p. ej. 60) y baja N (p. ej. 5).
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-    asyncio.run(main(n))
+    delay = int(sys.argv[2]) if len(sys.argv) > 2 else 15
+    asyncio.run(main(n, delay))
