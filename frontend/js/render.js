@@ -281,7 +281,13 @@ function buildPatternWarning(report) {
   if (!topRanked) return 'Se detectaron patrones regulatorios de riesgo en el análisis.';
   const topAnalog = report.analogous_projects.find(a => a.citation_id === topRanked.citation_id);
   if (!topAnalog) return 'Se detectaron patrones regulatorios de riesgo en el análisis.';
-  return `${topAnalog.name} fue ${getStatusReadable(topAnalog.regulatory_status).toLowerCase()} por razones similares a las que tu caso presenta. El precedente está documentado en el expediente.`;
+  const statusText = getStatusReadable(topAnalog.regulatory_status).toLowerCase();
+  // "en proceso"/"en operación" piden "está"; el resto (negado/suspendido/...) piden "fue".
+  const statusPhrase =
+    statusText === 'en proceso'   ? 'está en proceso'   :
+    statusText === 'en operación' ? 'está en operación' :
+    `fue ${statusText}`;
+  return `${topAnalog.name} ${statusPhrase} por razones similares a las que tu caso presenta. El precedente está documentado en el expediente.`;
 }
 
 function capitalize(str) {
@@ -322,7 +328,11 @@ function getStatusReadable(status) {
 
 function linkifyCitations(text) {
   if (!text) return '';
-  return text.replace(/\b([a-z_]+:[a-z0-9_]+(?::[a-z0-9_]*)?)\b/g, '<span class="citation-id">$1</span>');
+  // Markdown **negrita** → <strong> (Gemini lo usa en títulos de recomendaciones, etc.)
+  let html = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // citation_ids → chip
+  html = html.replace(/\b([a-z_]+:[a-z0-9_]+(?::[a-z0-9_]*)?)\b/g, '<span class="citation-id">$1</span>');
+  return html;
 }
 
 function formatRecommendations(recommendations) {
