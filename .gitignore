@@ -50,3 +50,6 @@ data/audit/*.jsonl
 CLAUDE.md
 .claude/
 
+# Local-only helper (no para el repo público)
+scripts/push-and-deploy.sh
+
